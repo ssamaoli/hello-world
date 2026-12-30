@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deal Approval Navigator</title>
+<meta name="claude:search" content="Deal Approval Navigator: an advisory tool that shows who to involve and what to prepare for a deal. Describe the deal, check its margin against configured targets, and get a route with two parallel sign-off paths, delivery level, additional approvals and the P&L to use. Admins edit rules, versions and test scenarios. Clean white interface with near-black type and green actions, like an approval matrix or routing guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#BFD730;--gd:#5C7300;--gbg:#F3F8DA;--ink:#111214;--mute:#5E6167;--line:#E4E5E8;--soft:#F5F6F7;--amb:#9A5B00;--abg:#FFF2D9;--grey:#5E6167;--gybg:#EEF0F2;--red:#B3261E;--vio:#4C1D95;--vbg:#EEEAFB;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip;color-scheme:light}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ink)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1320px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:14px}
+.logo{width:120px;height:auto;display:block}
+.studio{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
+.sp{flex:1}
+.badge{font-size:12px;font-weight:800;padding:3px 9px;border-radius:6px;background:var(--vbg);color:var(--vio);white-space:nowrap}
+.hero{max-width:1320px;margin:0 auto;padding:22px 20px 6px}
+.hero h1{font-size:clamp(26px,3.4vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--mute);margin-top:4px;font-size:16px}
+.caveat{font-size:12.5px;color:var(--mute);margin-top:10px}
+main{max-width:1320px;margin:0 auto;padding:14px 20px 96px}
+/* controls */
+.btn{border:0;background:var(--g);color:var(--ink);border-radius:10px;padding:10px 16px;font-weight:800;font-size:14px;min-height:44px}
+.btn.dk{background:var(--ink);color:#fff}
+.ghost{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;font-weight:700;font-size:14px;min-height:42px}
+.ghost:hover{border-color:var(--ink)}
+.btn:disabled,.ghost:disabled{opacity:.4;cursor:default}
+.link{border:0;background:none;padding:2px 0;font-weight:700;font-size:13px;text-decoration:underline;min-height:30px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.sm{min-height:32px;padding:4px 11px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+label.f{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+label.f span{font-weight:500;color:var(--mute)}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px;background:#fff}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+input:disabled,select:disabled,textarea:disabled{background:var(--soft);color:var(--mute)}
+.need{border-color:#E7B25A!important;background:#FFFBF3!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 110px}
+.grid2{display:grid;gap:0 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cb{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600;min-height:40px}
+.cb input{width:20px;height:20px;accent-color:var(--ink)}
+.hint{font-size:12.5px;color:var(--mute);margin-top:5px}
+.hint.w{color:var(--amb);font-weight:600}
+/* route layout */
+.route{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.route{grid-template-columns:380px minmax(0,1fr);align-items:start}}
+.step{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.step h3{font-size:14px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:2px}
+.step h3 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center}
+.off+.off{border-top:1px dashed var(--line);margin-top:14px;padding-top:4px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:10px;align-items:end}
+.gapl{font-size:12.5px;font-weight:700;margin-top:4px}
+.ok{color:var(--gd)}.bad{color:var(--amb)}.mu{color:var(--mute);font-weight:500}
+/* summary */
+.sum{border:1.5px solid var(--line);border-radius:18px;padding:20px;border-top:6px solid var(--sc)}
+.s-std{--sc:var(--g)}.s-add{--sc:#E8A33A}.s-confirm{--sc:#8B9099}.s-info{--sc:#8B9099}
+.kick{font-size:12px;font-weight:800;color:var(--mute)}
+.sum h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.015em;margin:4px 0 4px}
+.sum .sub{color:var(--mute);max-width:70ch}
+.start{margin-top:14px;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;display:grid;gap:3px}
+.start span{font-size:12px;font-weight:800;color:var(--g)}
+.start b{font-size:18px;line-height:1.3}
+.start small{color:#C9CBCF;font-size:13px}
+.facts{display:grid;gap:10px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:1180px){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fact{background:var(--soft);border-radius:12px;padding:12px 14px}
+.fact>span{font-size:12px;font-weight:800;color:var(--mute);display:block;margin-bottom:3px}
+.fact b{font-size:16px;line-height:1.3;display:block}
+.fact small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.mz{font-size:13px;margin-top:2px}.mz>div{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;margin-bottom:3px}.mz>div>span:first-child{min-width:52px}
+.todo{margin-top:14px;border-radius:12px;border:1.5px dashed #D9A24B;background:#FFFBF3;padding:12px 14px}
+.todo b{font-size:13px}
+.todo ol{margin:6px 0 0;padding-left:20px;font-size:14px}
+.todo li{padding:2px 0}
+.todo li small{color:var(--mute)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;vertical-align:1px}
+.t-ok{background:var(--gbg);color:#3D5000}.t-am{background:var(--abg);color:var(--amb)}.t-gy{background:var(--gybg);color:var(--grey)}.t-vi{background:var(--vbg);color:var(--vio)}.t-dk{background:var(--ink);color:#fff}
+/* lanes */
+.sec{margin-top:18px}
+.sec>h3{font-size:15px;font-weight:800;margin-bottom:9px}
+.lanes{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.lanes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lane{border:1.5px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:4px}
+.lane h4{font-size:16px;font-weight:800}
+.lane .what{font-size:13px;color:var(--mute);margin-bottom:6px}
+.own{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.own .n{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:800}
+.own.x .n{background:#E8A33A;border-color:#E8A33A;color:#fff}
+.own .rl{font-size:12px;font-weight:800;color:var(--mute)}
+.own b{font-size:15px}
+.own p{font-size:14px;margin-top:2px}
+.own small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.lwarn{font-size:13px;background:var(--abg);color:#6B4000;border-radius:9px;padding:8px 10px;margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+details.why{border:1px solid var(--line);border-radius:var(--r);padding:0 14px;margin-top:16px}
+details.why summary{cursor:pointer;font-weight:800;font-size:14px;padding:12px 0;min-height:44px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.wr b{font-size:14px}
+.wr small{display:block;color:var(--mute)}
+.foot{margin-top:22px;font-size:12px;color:var(--mute)}
+.jump{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:15px;min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.jump i{width:10px;height:10px;border-radius:50%;background:var(--sc)}
+.jump[hidden]{display:none}
+@media(min-width:1000px){.jump{display:none}}
+/* V3 route */
+.chips.need{outline:2px solid #E7B25A;outline-offset:4px;border-radius:12px;background:#FFFBF3}
+.cta{width:100%;min-height:56px;font-size:16.5px;border-radius:12px;margin-top:4px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.cta:hover{filter:brightness(.96)}
+.ctah{text-align:center;margin:8px 0 6px}
+.s-ready{--sc:var(--g)}.s-info{--sc:#E8A33A}.s-confirm{--sc:#7C6BD6}.s-stale{--sc:#8B9099}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.keyl{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13.5px}.keyl b{font-weight:800}
+.keyl .ok{color:var(--gd)}.keyl .bad{color:var(--red)}
+.box{margin-top:14px;border-radius:12px;padding:12px 14px}
+.box>b{font-size:14px;display:block}.box>p{font-size:13px;color:var(--mute);margin-top:2px}
+.box.miss{background:#FFFBF3;border:1.5px solid #E7B25A}.box.gov{background:var(--vbg);border:1.5px solid #CFC6F2}
+.mi{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 0;border-top:1px solid rgba(0,0,0,.07)}
+.mi:first-of-type{border-top:0}
+.mi .n{width:22px;height:22px;border-radius:50%;background:#E8A33A;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.gov .mi .n{background:#7C6BD6}
+.mi b{font-size:14.5px;display:block}.mi small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}
+.ck{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.ck:first-of-type{border-top:0}
+.ck>input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink)}
+.ck .rl{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.ck .who{font-size:15px;font-weight:800}.ck .who span{font-weight:600}
+.ck p{font-size:14px;margin-top:2px}.ck small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.ck .bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ck .bt .ghost{min-height:36px;padding:5px 11px;font-size:13px}
+.ck.done .who,.ck.done p{text-decoration:line-through;color:var(--mute)}
+.blk{border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-top:14px}
+.blk>h4{font-size:15px;font-weight:800;display:flex;align-items:center;gap:9px}
+.blk>h4 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center}
+.blk>.what{font-size:13px;color:var(--mute);margin:2px 0 4px}
+.lanes .blk{margin-top:0}
+.lt{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--soft)}
+.stale-b{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.stale-b b{font-size:16px}.stale-b small{display:block;color:#C9CBCF;font-size:13px}
+.stale{opacity:.32;filter:grayscale(1);pointer-events:none;user-select:none;position:relative}
+.howto{display:grid;gap:10px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.howto{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.howto div{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13.5px}.howto b{display:block;font-size:14.5px}
+/* V3.2 */
+.g3{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:760px) and (max-width:1099px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ty{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:1px 6px;background:var(--soft);color:var(--mute)}
+.ty.t-signoff,.ty.t-approve{background:var(--ink);color:#fff}.ty.t-sponsor{background:#E3F1FB;color:#0B5CAB}.ty.t-own{background:#EAF5E1;color:#3B6B10}.ty.t-escalation{background:#FDEDEA;color:#A3341F}
+.co{color:var(--amb);font-weight:800}
+.ts.esc .dot{background:#fff;color:var(--ink);box-shadow:0 0 0 4px #fff,inset 0 0 0 2px var(--ink)}
+.pt{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:400px){.pt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pt.need{outline:2px solid #E7B25A;outline-offset:4px;border-radius:12px}
+.tile{position:relative;display:grid;justify-items:start;gap:6px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;min-height:92px}
+.tile:hover{border-color:#B9BDC4}
+.tile svg{width:30px;height:30px}
+.tile b{font-size:13.5px;line-height:1.15}.tile small{font-size:11px;color:var(--mute);line-height:1.25}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tile[aria-pressed=true]::after{content:"✓";position:absolute;top:7px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+/* V3.1 visual route */
+.nd.next{border-color:var(--ink);box-shadow:0 0 0 3px var(--gbg)}
+.nx{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--g);color:var(--ink);border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.rh{display:grid;gap:16px}
+.rhv{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.rhv{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.cap{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.lv span{background:var(--soft);border-radius:8px;padding:6px 8px;font-size:11.5px;line-height:1.25;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv span b{display:block;font-size:14px;color:var(--ink)}
+.lv span.past{background:#E9EBEE}
+.lv span.on{background:var(--ink);color:#fff}.lv span.on b{color:var(--g)}
+.lvw{display:block;font-size:12.5px;color:var(--mute);margin-top:6px}
+.ga{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;margin-bottom:7px}
+.gl{font-weight:700}
+.gt{position:relative;height:8px;border-radius:99px;background:var(--soft)}
+.gt i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}.gt i.ok{background:var(--gd)}.gt i.bad{background:var(--red)}
+.gt u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);text-decoration:none}
+.gv{white-space:nowrap}.gv .ok{color:var(--gd)}.gv .bad{color:var(--red)}
+details.gv2{background:var(--vbg);border-radius:12px;padding:0 14px}
+details.gv2 summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--vio);padding:11px 0;min-height:44px}
+details.gv2 summary small{font-weight:600;color:#6F5FB8}
+details.gv2 .mi{border-top-color:rgba(76,29,149,.12)}
+.tl{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:15px;top:14px;bottom:24px;width:2px;background:var(--line)}
+.ts{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding-bottom:16px}
+.ts .dot{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 0 0 4px #fff}
+.ts.hot .dot{background:#E8A33A}
+.tb h4{font-size:15px;font-weight:800;margin:5px 0 8px;display:flex;align-items:center;gap:8px}
+.cnt{font-size:12px;font-weight:800;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--soft);display:inline-grid;place-items:center}.cnt.on{background:#E8A33A;color:#fff}
+.g2{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lc{display:grid;gap:8px;align-content:start;background:var(--soft);border-radius:14px;padding:10px}
+.lh{font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--mute);padding:0 2px}
+.lw{font-size:12px;color:#6B4000;background:var(--abg);border-radius:8px;padding:6px 8px}
+.nd{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px;transition:border-color .12s,opacity .12s}
+.nd:hover{border-color:#C9CCD1}
+.nd.xa{border-left:4px solid #E8A33A}
+.nd.done{opacity:.5}.nd.done .tx b{text-decoration:line-through}
+.nd.na{border-style:dashed;grid-template-columns:38px minmax(0,1fr)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.av.demo{background:var(--vbg);color:var(--vio)}.av.unk{background:var(--abg);color:var(--amb)}
+.nd.na .av{background:var(--soft);color:var(--mute)}
+.tx b{display:block;font-size:14px;line-height:1.3}
+.tx .nm{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.tx .nm em{font-style:normal;font-size:11px;font-weight:800;color:var(--vio);background:var(--vbg);border-radius:5px;padding:1px 6px;margin-left:3px}
+.tx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.4}
+.rc{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:800;color:var(--amb);background:var(--abg);border-radius:6px;padding:2px 7px}
+.ac{display:flex;gap:4px}
+.ib{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;font-size:15px;font-weight:800;text-decoration:none;color:var(--ink);padding:0}
+.ib:hover{border-color:var(--ink)}
+.ckb[aria-pressed=true]{background:var(--gd);border-color:var(--gd);color:#fff}
+.none{font-size:13.5px;color:var(--mute);margin-top:-2px}
+@media(max-width:520px){.nd{grid-template-columns:34px minmax(0,1fr)}.nd .ac{grid-column:2}.av{width:34px;height:34px}.lv span{font-size:10.5px;padding:5px 6px}}
+/* status chips */
+.st{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.st-confirmed{background:var(--ink);color:#fff}.st-observed{border:1.5px solid var(--ink)}.st-historical{background:var(--gybg);color:var(--grey);text-decoration:line-through}.st-demo{background:var(--vbg);color:var(--vio)}
+/* tree */
+.tree{border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.tg{margin:4px 0 14px}.tg>b{font-size:13px;font-weight:800;display:block;margin-bottom:6px}
+.node{position:relative;margin-left:14px;padding:9px 10px 9px 14px;border-left:3px solid var(--line);font-size:13px}
+.node::before{content:"";position:absolute;left:-3px;top:18px;width:12px;border-top:3px solid var(--line)}
+.node.s-trig{border-left-color:#E8A33A}.node.s-trig::before{border-top-color:#E8A33A}
+.node.s-clear{border-left-color:var(--gd)}.node.s-clear::before{border-top-color:var(--gd)}
+.node.s-unk{border-left-color:var(--grey);border-left-style:dashed}
+.node.s-na,.node.s-ign{opacity:.45}
+.node .nm{font-weight:800;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.node .cnd{color:var(--mute);margin-top:2px}
+.br{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.br span{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--grey)}
+.br span.on{background:var(--ink);color:#fff}
+/* admin */
+.abar{position:sticky;top:60px;z-index:10;background:#fff;border:1.5px solid var(--ink);border-radius:var(--r);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.abar .info{flex:1 1 240px;font-size:13.5px}.abar .info b{display:block;font-size:14px}
+.adm{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.adm{grid-template-columns:310px minmax(0,1fr);align-items:start}.anav{position:sticky;top:140px;max-height:calc(100vh - 156px);overflow:auto}}
+.anav h5{font-size:12px;font-weight:800;color:var(--mute);margin:14px 0 6px}.anav h5:first-child{margin-top:0}
+.ti{display:flex;width:100%;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:9px;font-size:14px;font-weight:600;min-height:40px;border-left:3px solid transparent}
+.ti:hover{background:var(--soft)}.ti[aria-current=true]{background:var(--gbg);border-left-color:var(--ink)}.ti .n{flex:1}.ti.lv1{padding-left:20px}
+.ed{border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.ed h2{font-size:22px;font-weight:800;margin-bottom:4px}.ed .sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0 0}
+legend{font-size:13px;font-weight:800;padding:0 6px}
+.cond{display:grid;gap:8px;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr) minmax(0,1.6fr) 44px;align-items:start;margin-bottom:10px}
+.cond .x,.x{border:1.5px solid var(--line);background:#fff;border-radius:10px;min-height:42px;min-width:42px;font-weight:800}
+@media(max-width:640px){.cond{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+.tbl{overflow-x:auto}.tbl table{min-width:680px}.tbl table:has([data-p^="contacts."]){min-width:1500px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 5px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:700;border-bottom:1px solid var(--line)}
+.tbl input,.tbl select{min-height:40px;padding:6px 8px;font-size:15px}
+.res td{border-bottom:1px solid var(--line);padding:8px 6px}
+.preview{background:var(--vbg);color:var(--vio);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:grid;place-items:center;padding:16px}.ov[hidden]{display:none}
+.md{background:#fff;border-radius:18px;padding:20px;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto}.md h2{font-size:21px;font-weight:800;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px)}.toast[hidden]{display:none}
+@media(max-width:640px){.bar{padding:0 14px;gap:10px;height:56px}.logo{width:92px}.studio{font-size:13px;padding-left:10px}.hero{padding:16px 14px 4px}main{padding:12px 14px 96px}}
+@media(max-width:400px){.studio svg{display:none}}
+@media(prefers-reduced-motion:no-preference){.chip,.btn,.ghost{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="bar">
+  <img class="logo" src="data:image/png;base64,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" alt="Globant" width="120" height="24">
+  <span class="studio"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect x="5" y="0" width="17" height="7" rx="3.5" fill="#2A93C9"/><rect x="0" y="9" width="16" height="7" rx="3.5" fill="#00AEEF"/></svg>Salesforce Studio</span>
+  <span class="sp"></span>
+  <span class="badge" id="badge" title="Rule thresholds are illustrative, not official">Demo rules</span>
+  <button class="ghost" id="navbtn" data-act="toggleView">Admin</button>
+ </div>
+</header>
+<div class="hero" id="hero">
+ <h1>Deal Approval Navigator</h1>
+ <p>Find the right approval path for your deal.</p>
+ <p class="caveat">Guidance only. This tool does not replace official Globant approvals or signature authority — always follow the applicable official process.</p>
+</div>
+<main id="main"><p>Loading…</p></main>
+<div class="ov" id="ov" hidden><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+<button class="jump" id="jump" data-act="jump" hidden></button>
+
+<script>
+{
+/* ================= DEMO CONFIGURATION — illustrative only ================= */
+const DEMO={
+ models:[{id:'tm',label:'Time & Material'},{id:'fp',label:'Fixed Price'},{id:'aipods',label:'AI Pods'},{id:'ms',label:'Managed Services'},{id:'poc',label:'POC / investment'},{id:'lic',label:'Licenses / reseller'},{id:'hybrid',label:'Hybrid'},{id:'notsure',label:'Not sure'}],
+ geos:[{id:'latam',label:'LATAM'},{id:'na',label:'North America'},{id:'eu',label:'Europe'},{id:'nm',label:'New Markets'},{id:'apac',label:'APAC'}],
+ zones:[{id:'onshore',label:'Onshore'},{id:'latam',label:'LATAM'},{id:'apac',label:'APAC'}],
+ zoneMap:[{sell:'*',geo:'eu',zone:'onshore'},{sell:'*',geo:'na',zone:'onshore'},{sell:'*',geo:'latam',zone:'latam'},{sell:'*',geo:'apac',zone:'apac'}],
+ usualCombos:[{a:'eu',b:'latam'},{a:'na',b:'latam'}],
+ studios:[{id:'fs',label:'Financial Services',group:'ai'},{id:'mesh',label:'MESH (Media, Entertainment, Sports & Hospitality)',group:'ai'},{id:'hlspe',label:'HLS & Private Equity',group:'ai'},{id:'cpg',label:'CPG, Retail & Automotive',group:'ai'},{id:'hitech',label:'High Tech',group:'ai'},{id:'airlines',label:'Airlines',group:'ai'},{id:'energy',label:'Energy & Telco',group:'ai'},{id:'games',label:'Games & EdTech',group:'ai'},
+  {id:'gut',label:'GUT',group:'other'},{id:'tms',label:'Talent Management Services',group:'other'},{id:'europe',label:'Europe',group:'other'},{id:'newmkts',label:'New Markets',group:'other'}],
+ countries:[{id:'in',label:'India'},{id:'other_apac',label:'Other APAC country'}],
+ fx:[{cur:'USD',rate:1,date:'',source:'Reference currency',status:'confirmed'}],
+ roles:[
+  {id:'presales',label:'Pre-sales',lane:'sf',resp:'prepare'},
+  {id:'sales_specialist',label:'Sales Specialist',lane:'sf',resp:'sponsor'},
+  {id:'client_partner',label:'Client Partner',lane:'ai',resp:'own'},
+  {id:'lean_signoff',label:'Delivery sign-off (L1)',lane:'sf',resp:'signoff'},
+  {id:'regional_delivery',label:'Regional Delivery Lead',lane:'sf',resp:'signoff'},
+  {id:'global_delivery',label:'Global Delivery Lead',lane:'sf',resp:'signoff'},
+  {id:'head_sf',label:'Head of Salesforce Studio',lane:'sf',resp:'signoff'},
+  {id:'ai_finance',label:'Finance',lane:'ai',resp:'review'},
+  {id:'ai_owner',label:'AI Studio business sign-off',lane:'ai',resp:'signoff'},
+  {id:'head_ai',label:'AI Studio Head',lane:'ai',resp:'signoff'},
+  {id:'pricing',label:'Pricing (FP&A)',lane:'ai',resp:'review'},
+  {id:'legal',label:'Legal',lane:'ai',resp:'review'},
+  {id:'sales_vp',label:'Sales VP',lane:'esc',resp:'escalation'}],
+ levels:[
+  {id:'L1',label:'Lean',role:'lean_signoff',desc:'Pre-sales prepares and coordinates; delegated sign-off'},
+  {id:'L2',label:'Regional',role:'regional_delivery',desc:'Structure, staffing, risks and feasibility'},
+  {id:'L3',label:'Global',role:'global_delivery',desc:'Common model, allocation and cross-centre governance'},
+  {id:'L4',label:'Head of Studio exception',role:'head_sf',desc:'Significant margin or business exception'}],
+ contacts:[
+  {id:'c1',role:'sales_specialist',name:'Charly López',email:'',region:'',studio:'',person:'verified',mandate:'sponsor',limit:'',limitCur:'USD',mandateStatus:'confirmed',source:'Named by Salesforce Studio (user-provided)',verified:'2026-12-29'},
+  {id:'c2',role:'regional_delivery',name:'Berta Hernandez Ramos',email:'',region:'eu',studio:'',person:'verified',mandate:'signoff',limit:'',limitCur:'USD',mandateStatus:'to_confirm',source:'Named by Salesforce Studio (user-provided)',verified:'2026-12-29'},
+  {id:'c3',role:'global_delivery',name:'Staci Bissani',email:'',region:'',studio:'',person:'verified',mandate:'signoff',limit:'',limitCur:'USD',mandateStatus:'to_confirm',source:'Named by Salesforce Studio (user-provided)',verified:'2026-12-29'},
+  {id:'c4',role:'sales_vp',name:'Carlos Patruno',email:'',region:'eu',studio:'',person:'verified',mandate:'escalation',limit:'',limitCur:'USD',mandateStatus:'confirmed',source:'Named by Salesforce Studio (user-provided) — Europe Sales VP, escalation only',verified:'2026-12-29'}],
+ products:[{id:'core',label:'Core',sub:'Sales · Service · Platform'},{id:'data',label:'Data Foundation',sub:'Data Cloud · MuleSoft'},{id:'marketing',label:'Marketing',sub:'Marketing Cloud'},{id:'agentforce',label:'Agentforce',sub:'AI agents'},{id:'other',label:'Other',sub:'Tableau, Slack, …'}],
+ templates:[
+  {model:'tm',label:'ValorX — Professional Services T&M',url:'',verified:'no',owner:'client_partner'},
+  {model:'fp',label:'ValorX — Professional Services Fixed Price',url:'',verified:'no',owner:'client_partner'},
+  {model:'aipods',label:'AI Pods subscription model',url:'',verified:'no',owner:'pricing'},
+  {model:'ms',label:'Service / run template (to confirm with FP&A)',url:'',verified:'no',owner:'pricing'},
+  {model:'poc',label:'Pricing sheet + separate funding business case',url:'',verified:'no',owner:'ai_finance'},
+  {model:'lic',label:'Offering to confirm with Finance / Legal / Partner Alliance',url:'',verified:'no',owner:'pricing'}],
+ emails:{
+  prepare:{subject:'{account} — preparing the {model} offering',body:'Hi {name},\n\nWe have a {model} opportunity for {account} ({products}), estimated at {amount} with delivery in {locations}.\n\nCould you help with: {action}?\n\nReason (Deal Approval Navigator): {reason}\n\nThanks,\n{sender}'},
+  review:{subject:'{account} — {lane} review ({model})',body:'Hi {name},\n\nWe are preparing a {model} opportunity for {account} ({products}), estimated at {amount} with delivery in {locations}. Owning AI Studio: {studio}.\n\nCould you take care of: {action}?\n\nReason: {reason}\n\nThe P&L / Offering: [link]. We are targeting [date] for the next decision.\n\nThanks,\n{sender}'},
+  exception:{subject:'{account} — {lane} exception review',body:'Hi {name},\n\nWe need your guidance on the proposed {model} for {account} ({amount}, delivery in {locations}).\n\nThe route flags: {reason}.\nRequested: {action}.\n\nThe team\'s recommendation is [one sentence], with the following risk mitigation: [one sentence]. Could you confirm the appropriate approval route?\n\nThanks,\n{sender}'}},
+ rules:[
+  {id:'tm_onshore',kind:'margin',name:'T&M margin — Onshore',status:'demo',when:{models:['tm']},zone:'onshore',op:'>=',target:35,band:{min:'',max:'',cur:'USD'},lane:'sf',category:'Delivery',role:'regional_delivery',action:'Approve the margin exception (rationale and mitigation)',source:'Illustrative value',date:''},
+  {id:'tm_latam',kind:'margin',name:'T&M margin — LATAM',status:'demo',when:{models:['tm']},zone:'latam',op:'>=',target:44,band:{min:'',max:'',cur:'USD'},lane:'sf',category:'Delivery',role:'regional_delivery',action:'Approve the margin exception (rationale and mitigation)',source:'Illustrative value',date:''},
+  {id:'tm_apac',kind:'margin',name:'T&M margin — APAC',status:'demo',when:{models:['tm']},zone:'apac',op:'>=',target:47,band:{min:'',max:'',cur:'USD'},lane:'sf',category:'Delivery',role:'regional_delivery',action:'Approve the margin exception (rationale and mitigation)',source:'Illustrative value',date:''},
+  {id:'fp_margin',kind:'margin',name:'Fixed Price margin',status:'demo',when:{models:['fp']},zone:'',op:'>=',target:50,band:{min:'',max:'',cur:'USD'},lane:'ai',category:'Finance',role:'ai_finance',action:'Review the margin exception: rationale, contingency and risk plan',source:'Illustrative value',date:''},
+  {id:'aipods_margin',kind:'margin',name:'AI Pods margin',status:'demo',when:{models:['aipods']},zone:'',op:'>=',target:40,band:{min:'',max:'',cur:'USD'},lane:'ai',category:'Finance',role:'ai_finance',action:'Review the margin exception',source:'Illustrative value',date:''},
+  {id:'aipods_revenue',kind:'trigger',name:'AI Pods — large net revenue',status:'observed',when:{models:['aipods']},logic:'all',conds:[{field:'netRevenue',op:'>',value:300000,cur:'USD',alt:{}}],lane:'ai',category:'Finance',role:'head_ai',action:'Check the official Margin Approval tab and approve',source:'Observed in a pricing template (illustrative)',date:''},
+  {id:'large_deal',kind:'trigger',name:'Large deal review',status:'demo',when:{},logic:'all',conds:[{field:'amount',op:'>=',value:1000000,cur:'USD',alt:{EUR:925000,BRL:5000000}}],lane:'ai',category:'Finance',role:'head_ai',action:'Specific deal review, even with a healthy margin',source:'Illustrative value',date:''},
+  {id:'discount_existing',kind:'trigger',name:'Discount — existing client',status:'demo',when:{models:['tm','fp'],clients:['existing']},logic:'all',conds:[{field:'discount',op:'>',value:5}],lane:'ai',category:'Finance',role:'pricing',action:'Review the discount',source:'Illustrative value',date:''},
+  {id:'hist_new_discount',kind:'trigger',name:'Discount — new client (old framework)',status:'historical',when:{clients:['new']},logic:'all',conds:[{field:'discount',op:'>',value:15}],lane:'ai',category:'Finance',role:'pricing',action:'Precedent only',source:'Historical framework (illustrative)',date:''},
+  {id:'poc_invest',kind:'trigger',name:'POC investment Go/No-Go',status:'demo',when:{models:['poc']},logic:'all',conds:[],lane:'ai',category:'Finance',role:'head_ai',action:'Go/No-Go on the investment amount',source:'Illustrative value',date:''},
+  {id:'poc_funding',kind:'trigger',name:'POC — funding not secured',status:'demo',when:{models:['poc']},logic:'all',conds:[{field:'funding',op:'in',value:['contingent','hoped']}],lane:'ai',category:'Finance',role:'ai_finance',action:'Separate secured revenue from contingent funding',source:'Illustrative value',date:''},
+  {id:'lic_review',kind:'trigger',name:'Licenses / reseller treatment',status:'demo',when:{models:['lic']},logic:'all',conds:[],lane:'ai',category:'Legal',role:'legal',action:'Confirm the Offering and accounting treatment (OSP vs reseller)',source:'Illustrative value',date:''},
+  {id:'atypical_terms',kind:'trigger',name:'Non-standard contract terms',status:'demo',when:{},logic:'all',conds:[{field:'atypical',op:'=',value:true}],lane:'ai',category:'Legal',role:'legal',action:'Review the non-standard terms',source:'Illustrative value',date:''},
+  {id:'notsure_confirm',kind:'confirm',name:'Commercial model unknown',status:'demo',when:{models:['notsure']},question:'Identify the commercial model and Offering',role:'client_partner',source:'Spec',date:''},
+  {id:'lvl_model',kind:'level',name:'Fixed Price, Pods, services, POC or licenses',status:'demo',when:{models:['fp','aipods','ms','poc','lic']},logic:'all',conds:[],level:'L2',source:'Illustrative value',date:''},
+  {id:'lvl_amount',kind:'level',name:'Deal of USD 200k or more',status:'demo',when:{},logic:'all',conds:[{field:'amount',op:'>=',value:200000,cur:'USD',alt:{EUR:185000,BRL:1000000}}],level:'L2',source:'Illustrative value',date:''},
+  {id:'lvl_margin',kind:'level',name:'Margin below target',status:'demo',when:{},logic:'all',conds:[{field:'worstGap',op:'<',value:0}],level:'L2',source:'Illustrative value',date:''},
+  {id:'lvl_global',kind:'level',name:'Complex multi-centre delivery',status:'demo',when:{},logic:'any',conds:[{field:'centers',op:'>=',value:3},{field:'unusualCombo',op:'=',value:true},{field:'globalComplex',op:'=',value:true}],level:'L3',source:'Illustrative value',date:''},
+  {id:'lvl_exception',kind:'level',name:'Significant margin exception',status:'demo',when:{},logic:'all',conds:[{field:'worstGap',op:'<',value:-5}],level:'L4',source:'Illustrative value',date:''}],
+ scenarios:[
+  {id:'s1',name:'Small T&M, compliant',deal:{model:'tm',products:['core'],geos:['eu','latam'],sell:'eu',studio:'fs',client:'existing',account:'Test account',atypical:'no',globalComplex:'no',offerings:[{model:'tm',amount:150000,cur:'EUR',margin:{onshore:38,latam:46},f:{discount:3}}]}},
+  {id:'s2',name:'T&M below margin',deal:{model:'tm',products:['core'],geos:['eu','latam'],sell:'eu',studio:'fs',client:'existing',account:'Test account',atypical:'no',globalComplex:'no',offerings:[{model:'tm',amount:150000,cur:'EUR',margin:{onshore:38,latam:42},f:{discount:3}}]}},
+  {id:'s3',name:'Threshold exceeded despite green margin',deal:{model:'tm',products:['core'],geos:['eu','latam'],sell:'eu',studio:'fs',client:'existing',account:'Test account',atypical:'no',globalComplex:'no',offerings:[{model:'tm',amount:1200000,cur:'EUR',margin:{onshore:40,latam:48},f:{discount:2}}]}},
+  {id:'s4',name:'Fixed Price below target',deal:{model:'fp',products:['core','data'],geos:['eu','latam'],sell:'eu',studio:'hlspe',client:'existing',account:'Test account',atypical:'no',globalComplex:'no',offerings:[{model:'fp',amount:250000,cur:'EUR',margin:{_:46},f:{discount:0}}]}},
+  {id:'s5',name:'Genuinely global multi-centre',deal:{model:'tm',products:['core'],geos:['eu','latam','na'],sell:'eu',studio:'fs',client:'existing',account:'Test account',atypical:'no',globalComplex:'yes',offerings:[{model:'tm',amount:600000,cur:'USD',margin:{onshore:37,latam:45},f:{discount:2}}]}},
+  {id:'s6',name:'AI Pods in EUR, USD-only rule (missing FX)',deal:{model:'aipods',products:['agentforce'],geos:['eu'],sell:'eu',studio:'fs',client:'existing',account:'Test account',atypical:'no',globalComplex:'',offerings:[{model:'aipods',amount:400000,cur:'EUR',margin:{_:45},f:{netRevenue:350000}}]}},
+  {id:'s7',name:'Unknown model',deal:{model:'notsure',products:['other'],geos:['eu'],sell:'eu',studio:'',client:'',account:'',atypical:'',globalComplex:'',offerings:[{model:'notsure',amount:'',cur:'EUR',margin:{},f:{}}]}}]
+};
+
+/* ================= HELPERS ================= */
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const num=v=>(v===''||v==null||isNaN(+v))?null:+v;
+const OPS={'>':(a,b)=>a>b,'>=':(a,b)=>a>=b,'<':(a,b)=>a<b,'<=':(a,b)=>a<=b,'=':(a,b)=>a===b,'!=':(a,b)=>a!==b,'in':(a,b)=>Array.isArray(b)&&b.includes(a)};
+const OPL={'>':'>','>=':'≥','<':'<','<=':'≤','=':'=','!=':'≠','in':'is one of'};
+const CURS=['USD','EUR','BRL','Other'];
+const STL={confirmed:'Confirmed',observed:'Provisional',historical:'Historical',demo:'Demo'};
+const KIND={margin:'Margin target',trigger:'Additional approval trigger',level:'Delivery escalation rule',confirm:'To-confirm rule'};
+const F={
+ amount:{label:'Deal value (TCV)',t:'money'},
+ netRevenue:{label:'Net revenue',t:'money',ask:1},
+ annualRevenue:{label:'Annual revenue',t:'money',ask:1},
+ discount:{label:'Discount',t:'pct',ask:1},
+ funding:{label:'Third-party funding',t:'enum',ask:1,opts:[['secured','Secured / signed'],['contingent','Contingent'],['hoped','Expected, not signed'],['none','None']]},
+ atypical:{label:'Non-standard contract terms',t:'bool',ask:1,deal:1},
+ globalComplex:{label:'Complex global delivery model',t:'bool',ask:1,deal:1},
+ clientType:{label:'Client type',t:'enum',opts:[['new','New'],['existing','Existing']]},
+ centers:{label:'Number of delivery locations',t:'num'},
+ unusualCombo:{label:'Unusual two-location combination',t:'bool'},
+ worstGap:{label:'Worst margin gap (points)',t:'num'},
+ apacCountry:{label:'APAC delivery country',t:'enum',ask:1,deal:1,get opts(){return (C().countries||[]).map(x=>[x.id,x.label])}}
+};
+const stu=()=>deal.studio==='__ns'?'':deal.studio;
+const fmtNum=v=>(+v).toLocaleString('en-US',{maximumFractionDigits:2});
+const fmtM=(v,cur)=>{if(v==null||v==='')return 'Unknown';if(cur==='Other')return fmtNum(v)+' (other currency)';try{return new Intl.NumberFormat('en-US',{style:'currency',currency:cur,maximumFractionDigits:2,minimumFractionDigits:0}).format(v)}catch{return fmtNum(v)+' '+cur}};
+const fmtPct=v=>fmtNum(v)+'%';
+const fmtPts=g=>(g>=0?'+':'−')+Math.abs(Math.round(g*100)/100).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:2})+' pts';
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const rid=()=>Math.random().toString(36).slice(2,9);
+const tri=v=>(v===true||v==='yes')?true:v==='no'?false:null;
+const lbl=(list,id)=>(list||[]).find(x=>x.id===id)?.label||id||'—';
+const roleL=(c,id)=>lbl(c.roles,id);
+const authRule=r=>r.status==='confirmed'&&!!r.source&&!!r.date;
+const verifiedC=x=>!!x&&x.person==='verified'&&!!x.name;
+const signOK=x=>verifiedC(x)&&x.mandate==='signoff'&&x.mandateStatus==='confirmed'&&!!x.source&&!!x.verified;
+const RESP={prepare:'Prepares',sponsor:'Sponsors',own:'Owns the account',review:'Reviews',signoff:'Formal sign-off',approve:'Formal approval',escalation:'Escalation only'};
+
+/* ================= STATE ================= */
+const LOCAL=!window.claude;
+let live=clone(DEMO),liveMeta={n:0,builtIn:true},draft=null,draftDirty=false,preview=false;
+let db=null,user=null,mcp=null,isAdmin=LOCAL,suggestions=[],history=[],myId=null;
+let view='route',adm={sec:'scen',id:null},lastKey='',toastT=null,lastR=null;
+const C=()=>(preview&&draft)?draft:live;
+const AD=()=>draft||live;
+const blankDeal=()=>({model:'',products:[],geos:[],sell:'',studio:'',country:'',client:'',account:'',atypical:'',globalComplex:'',offerings:[{model:'',amount:'',cur:'EUR',margin:{},blendedOnly:false,f:{}}]});
+let deal=blankDeal(),testing='',calc=null,calcR=null,tried=false;const done=new Set();
+
+/* ================= ENGINE (deterministic) ================= */
+const offs=()=>deal.model==='hybrid'?deal.offerings:[deal.offerings[0]];
+function zoneOf(g,c){const m=c.zoneMap.find(z=>z.sell===deal.sell&&z.geo===g)||c.zoneMap.find(z=>(!z.sell||z.sell==='*')&&z.geo===g);return m?m.zone:null}
+const zonesOf=c=>[...new Set(deal.geos.map(g=>zoneOf(g,c)).filter(Boolean))];
+function fxRow(cur,c){const r=c.fx.find(x=>x.cur===cur);return r&&+r.rate>0?r:null}
+/* money: compare value in deal currency against a rule threshold; currency-specific threshold first, FX table second */
+function moneyCmp(raw,cur,cd,c){
+ const to=cd.cur||'USD';
+ if(cur===to)return{v:raw,t:+cd.value,cur:to};
+ const alt=cd.alt&&num(cd.alt[cur]);
+ if(alt!=null)return{v:raw,t:alt,cur,alt:true};
+ const a=fxRow(cur,c),b=fxRow(to,c);
+ if(!a||!b)return{miss:'fx',fx:cur+'→'+to};
+ const v=raw*(+a.rate)/(+b.rate);
+ return{v,t:+cd.value,cur:to,fxUsed:[a,b].filter(x=>x.cur!=='USD'||x.status!=='confirmed').filter(x=>x.status!=='confirmed'||!x.date||!x.source).map(x=>x.cur)};
+}
+function applies(w,off){
+ w=w||{};const unk=[];
+ const chk=(list,val,what)=>{if(!list||!list.length)return true;if(val==null||val===''||val==='unknown'){unk.push(what);return null}return list.includes(val)};
+ const rs=[chk(w.models,off.model,'model'),chk(w.studios,stu(),'studio'),chk(w.clients,deal.client,'client'),chk(w.sells,deal.sell,'sell')];
+ if(w.products&&w.products.length){if(!(deal.products||[]).length){rs.push(null);unk.push('products')}else rs.push(deal.products.some(p=>w.products.includes(p)))}
+ if(w.geos&&w.geos.length){if(!deal.geos.length){rs.push(null);unk.push('geos')}else rs.push(deal.geos.some(g=>w.geos.includes(g)))}
+ if(rs.includes(false))return{r:false};
+ if(rs.includes(null))return{r:null,unk};
+ return{r:true};
+}
+function bandOk(r,off,c){
+ const b=r.band;if(!b||(num(b.min)==null&&num(b.max)==null))return{r:true};
+ const raw=num(off.amount);if(raw==null)return{r:null,miss:'amount'};
+ const lo=num(b.min)!=null?moneyCmp(raw,off.cur,{value:b.min,cur:b.cur||'USD',alt:b.altMin||{}},c):null;
+ const hi=num(b.max)!=null?moneyCmp(raw,off.cur,{value:b.max,cur:b.cur||'USD',alt:b.altMax||{}},c):null;
+ if((lo&&lo.miss)||(hi&&hi.miss))return{r:null,miss:'fx',fx:off.cur+'→'+(b.cur||'USD')};
+ if(lo&&(b.minExcl?lo.v<=lo.t:lo.v<lo.t))return{r:false};
+ if(hi&&(b.maxIncl?hi.v>hi.t:hi.v>=hi.t))return{r:false};
+ return{r:true};
+}
+function bandTxt(r){const b=r.band;if(!b||(num(b.min)==null&&num(b.max)==null))return '';const cur=b.cur||'USD';
+ if(num(b.min)!=null&&num(b.max)!=null)return `${fmtM(+b.min,cur)} ${b.minExcl?'<':'≤'} TCV ${b.maxIncl?'≤':'<'} ${fmtM(+b.max,cur)}`;
+ if(num(b.min)!=null)return `TCV ${b.minExcl?'>':'≥'} ${fmtM(+b.min,cur)}`;return `TCV ${b.maxIncl?'≤':'<'} ${fmtM(+b.max,cur)}`}
+function marginSet(off,c){
+ const zones=zonesOf(c);
+ const rules=c.rules.filter(r=>r.kind==='margin'&&r.status!=='historical'&&applies(r.when,off).r!==false&&(!r.zone||zones.includes(r.zone))&&bandOk(r,off,c).r!==false);
+ const needed=[...new Set(rules.filter(r=>r.zone).map(r=>r.zone))];
+ return{rules,needed,perZone:needed.length>1,zones};
+}
+function evalMargin(rule,off,ms,c){
+ const ap=applies(rule.when,off),bo=bandOk(rule,off,c);
+ if(ap.r===false||bo.r===false)return null;
+ if(rule.zone&&!ms.zones.includes(rule.zone))return null;
+ const base={rule,off,target:+rule.target,op:rule.op||'>=',zone:rule.zone};
+ if(ap.r===null)return{...base,out:'unknown',miss:ap.unk};
+ if(bo.r===null)return{...base,out:'unknown',miss:[bo.miss],fx:bo.fx};
+ let v;
+ if(ms.perZone&&rule.zone){
+  if(off.blendedOnly){const bl=num(off.margin._);
+   if(bl==null)return{...base,out:'unknown',miss:['blended']};
+   const strict=Math.max(...ms.rules.filter(r=>r.zone).map(r=>+r.target));
+   return{...base,out:'confirm',actual:bl,blended:true,strict,signal:OPS[base.op](bl,strict)?'above':'below'}}
+  v=num(off.margin[rule.zone]);
+  if(v==null)return{...base,out:'unknown',miss:['margin']};
+ }else{v=num(off.margin._);if(v==null&&rule.zone)v=num(off.margin[rule.zone]);if(v==null)return{...base,out:'unknown',miss:['margin']}}
+ const ok=OPS[base.op](v,+rule.target);
+ return{...base,out:ok?'clear':'triggered',actual:v,gap:v-+rule.target};
+}
+function condTxt(cd){const f=F[cd.field]||{label:cd.field,t:'num'};let v=cd.value;
+ if(f.t==='money'){v=fmtM(+v,cd.cur||'USD');const al=Object.entries(cd.alt||{}).filter(([k,x])=>num(x)!=null);if(al.length)v+=' ('+al.map(([k,x])=>fmtM(+x,k)).join(' / ')+')'}
+ else if(f.t==='pct')v=fmtNum(v)+'%';else if(f.t==='bool')v=(v===true||v==='true')?'yes':'no';
+ else if(f.t==='enum')v=(Array.isArray(v)?v:[v]).map(x=>f.opts.find(o=>o[0]===x)?.[1]||x).join(', ');
+ return `${f.label} ${OPL[cd.op]||cd.op} ${v}`}
+function evalCond(cd,cx,c){
+ const f=F[cd.field]||{label:cd.field,t:'num'},off=cx.off,lab=condTxt(cd);
+ if(f.t==='money'){
+  const raw=num(cd.field==='amount'?off.amount:off.f[cd.field]);
+  if(raw==null)return{r:null,lab,miss:cd.field};
+  const m=moneyCmp(raw,off.cur,cd,c);
+  if(m.miss)return{r:null,lab,miss:'fx',fx:m.fx};
+  return{r:OPS[cd.op](m.v,m.t),lab,act:fmtM(raw,off.cur)+(m.alt?` vs ${fmtM(m.t,m.cur)} threshold`:off.cur!==m.cur?` ≈ ${fmtM(m.v,m.cur)}`:''),fxUsed:m.fxUsed};
+ }
+ if(cd.field==='worstGap'){const g=cx.gap;if(!g.any)return{r:null,lab,miss:'target'};
+  if(g.min!=null){const r=OPS[cd.op](g.min,+cd.value);if(g.complete||((cd.op==='<'||cd.op==='<=')&&r))return{r,lab,act:fmtPts(g.min)}}
+  return{r:null,lab,miss:'margin'}}
+ let v=cx.vals[cd.field];
+ if(v==null||v==='')return{r:null,lab,miss:cd.field};
+ let t=cd.value;
+ if(f.t==='bool')t=(t===true||t==='true');else if(f.t==='num'||f.t==='pct'){t=+t;v=+v}
+ return{r:OPS[cd.op](v,t),lab,act:f.t==='bool'?(v?'yes':'no'):f.t==='enum'?(f.opts.find(o=>o[0]===v)?.[1]||v):fmtNum(v)};
+}
+function evalConds(rule,cx,c){
+ const cs=(rule.conds||[]).map(cd=>evalCond(cd,cx,c));
+ if(!cs.length)return{r:true,cs};
+ const rs=cs.map(x=>x.r);
+ const r=rule.logic==='any'?(rs.includes(true)?true:rs.includes(null)?null:false):(rs.includes(false)?false:rs.includes(null)?null:true);
+ return{r,cs};
+}
+function contactFor(role,c){
+ let best=null,bs=-1;
+ for(const x of c.contacts){if(x.role!==role)continue;if(x.studio&&x.studio!==deal.studio)continue;if(x.region&&x.region!==deal.sell)continue;
+  const s=(x.studio?2:0)+(x.region?1:0);if(s>bs){bs=s;best=x}}
+ return best;
+}
+function missItem(m,res,c,oi,hyb){
+ const rn=res.rule?res.rule.name:'',on=hyb?` (Offering ${oi+1})`:'';
+ const z=res.zone?' — '+lbl(c.zones,res.zone):'';
+ const byRule=rn?`Rule “${rn}” depends on it.`:'';
+ const map={amount:['Enter the deal value'+on,'info','client_partner','amount:'+oi,'Deal value thresholds set the delivery level and trigger additional approvals.'],
+  netRevenue:[`Enter the net revenue${on}`,'info','client_partner','net:'+oi,`Net of third-party costs. ${byRule}`],
+  annualRevenue:[`Enter the annual revenue${on}`,'info','client_partner','annual:'+oi,byRule],
+  fx:[`No Finance FX rate or ${res.fx?res.fx.split('→')[0]:'currency'} threshold for “${rn}” (${res.fx||''})`,'confirm','ai_finance','fx:'+(res.fx||'')+':'+(res.rule?res.rule.id:''),'The rule is set in another currency and no Finance-confirmed rate exists. Finance must add a dated rate or a threshold in this currency.'],
+  margin:[`Enter the actual P&L margin${z}${on}`,'info','presales','margin:'+oi+':'+(res.zone||'_'),'It is compared with the target margin to decide whether an exception approval is required.'],
+  blended:[`Enter the blended P&L margin${on}`,'info','presales','margin:'+oi+':_','Needed to compare with the target margin.'],
+  discount:['Enter the discount'+on,'info','client_partner','disc:'+oi,byRule||'A discount rule applies to this deal.'],funding:['Select the funding status'+on,'info','ai_finance','fund:'+oi,byRule],
+  client:['Select whether the client is new or existing','info','client_partner','client',byRule||'Some rules differ for new and existing clients.'],clientType:['Select whether the client is new or existing','info','client_partner','client',byRule||'Some rules differ for new and existing clients.'],
+  studio:['Select the account-owning AI Studio','info','client_partner','studio','Lane B (P&L, finance review, business sign-off) belongs to that studio.'],model:['Select the deal type','info','client_partner','model','It sets the Offering template, target margin and delivery level.'],
+  products:['Select the Salesforce product(s)','info','presales','products','Scopes the solution for Pre-sales and the Sales Specialist.'],
+  sell:['Select the selling market','info','client_partner','sell','It determines which regional owners apply.'],
+  geos:['Select the delivery regions','info','presales','geos','They set the margin targets and the delivery review level.'],centers:['Select the delivery regions','info','presales','geos','They set the delivery review level.'],unusualCombo:['Select the delivery regions','info','presales','geos','They set the delivery review level.'],
+  atypical:['Answer: non-standard contract terms?','info','client_partner','atypical','Non-standard terms trigger a Legal review.'],globalComplex:['Answer: complex global delivery model?','info','presales','globalComplex','Decides whether global delivery governance applies.'],
+  apacCountry:['Select the APAC delivery country','info','presales','apacCountry',byRule||'A rule depends on the country within APAC.'],
+  target:[`No target margin configured${on}`,'confirm','pricing','target:'+oi,'Pricing must configure the target in Admin.']};
+ const x=map[m]||[`Provide “${F[m]?.label||m}”${on}`,'info','client_partner','f:'+m+':'+oi,byRule];
+ return{text:x[0],kind:x[1],role:x[2],key:x[3],field:m,why:x[4]||''};
+}
+function evaluate(c){
+ const R={offs:[],approvals:[],items:[],precedents:[],byRule:{},levelIdx:0,levelWhy:[],levelUnknown:false,demoRules:new Set(),askF:new Set(),askDeal:new Set()};
+ const add=(it)=>{if(!R.items.some(x=>x.key===it.key))R.items.push(it)};
+ const item=(text,kind,role,key,lane,why)=>add({text,kind,role,key,lane,why});
+ const mark=(res,state,oi)=>{(R.byRule[res.rule.id]=R.byRule[res.rule.id]||[]).push({state,oi,res})};
+ const hyb=deal.model==='hybrid';
+ for(const k of['model','products','geos','studio','sell'])if(k==='geos'||k==='products'?!(deal[k]||[]).length:!deal[k])add(missItem(k,{},c,0,false));
+ if(!deal.model&&num(deal.offerings[0].amount)==null)add(missItem('amount',{},c,0,false));
+ if(deal.studio==='__ns')item('Find out which AI Studio owns the account','info','client_partner','studio',null,'Check the account in CRM or ask the Client Partner. Lane B (P&L, finance review, business sign-off) depends on it.');
+ const unm=deal.geos.filter(g=>!zoneOf(g,c));
+ const combos=c.usualCombos.map(x=>[x.a,x.b].sort().join('+'));
+ offs().forEach((off,oi)=>{
+  const O={off,oi,margins:[],approvals:0,conflicts:[]};R.offs.push(O);
+  const on=hyb?` (Offering ${oi+1})`:'';
+  if(!off.model){if(deal.model)item('Select the model'+on,'info','client_partner','model:'+oi);return}
+  if(off.model==='notsure'){R.levelUnknown=true}
+  if(num(off.amount)==null)item('Enter the deal value'+on,'info','client_partner','amount:'+oi);
+  const ms=marginSet(off,c);O.ms=ms;
+  const hasZoneRules=c.rules.some(r=>r.kind==='margin'&&r.zone&&r.status!=='historical'&&applies(r.when,off).r!==false);
+  if(unm.length)item(`Delivery mapping not configured for ${unm.map(g=>lbl(c.geos,g)).join(', ')}`,'confirm','pricing','unmapped','deal','Margin zone and delivery treatment for this region are not defined. An administrator must map it (Admin → Margin zones) once Pricing and Delivery confirm it.');
+  for(const r of c.rules.filter(r=>r.kind==='margin')){
+   const m=evalMargin(r,off,ms,c);if(!m){mark({rule:r},'na',oi);continue}
+   if(r.status==='historical'){if(m.out==='triggered'){R.precedents.push(m);mark(m,'prec',oi)}else mark(m,'ign',oi);continue}
+   O.margins.push(m);
+  }
+  /* conflicting margin rules: same offering, same zone, different targets */
+  const byZ={};O.margins.forEach(m=>{(byZ[m.zone||'_']=byZ[m.zone||'_']||[]).push(m)});
+  for(const[z,ms2]of Object.entries(byZ)){const ts=[...new Set(ms2.map(m=>m.op+m.target))];if(ts.length>1){O.conflicts.push(z);item(`Conflicting margin rules${z!=='_'?' for '+lbl(c.zones,z):''}${on}: ${ms2.map(m=>`“${m.rule.name}” ${OPL[m.op]} ${fmtPct(m.target)}`).join(' vs ')}`,'confirm','pricing','conflict:'+oi+':'+z,'deal','Two active rules set different targets. Pricing must retire or reconcile one in Admin.')}}
+  if(!O.margins.length&&off.model!=='notsure'&&!(unm.length&&hasZoneRules))item(`No target margin configured for ${lbl(c.models,off.model)}${on}`,'confirm','pricing','target:'+oi,'deal','Pricing must configure the target in Admin.');
+  const known=O.margins.filter(m=>m.gap!=null).map(m=>m.gap);
+  const gap={any:O.margins.length>0,min:known.length?Math.min(...known):null,complete:O.margins.length>0&&O.margins.every(m=>m.gap!=null)};
+  const vals={discount:num(off.f.discount),funding:off.f.funding||null,atypical:tri(deal.atypical),globalComplex:deal.geos.length<2?false:tri(deal.globalComplex),
+   clientType:deal.client||null,centers:deal.geos.length||null,
+   unusualCombo:deal.geos.length&&!unm.length?(deal.geos.length===2&&!combos.includes([...deal.geos].sort().join('+'))):null,
+   apacCountry:deal.geos.includes('apac')?(deal.country||null):'__none'};
+  const cx={off,vals,gap};O.gap=gap;
+  const results=[...O.margins];
+  for(const r of c.rules.filter(r=>r.kind!=='margin')){
+   const ap=applies(r.when,off);
+   if(ap.r===false){mark({rule:r},'na',oi);continue}
+   let res={rule:r,off};
+   if(r.kind==='confirm'){res.out='confirm'}
+   else if(ap.r===null){res.out='unknown';res.miss=ap.unk}
+   else{const ev=evalConds(r,cx,c);res.cs=ev.cs;res.out=ev.r===true?'triggered':ev.r===false?'clear':'unknown';
+    if(res.out==='unknown'){res.miss=ev.cs.filter(x=>x.r===null).map(x=>x.miss);const fx=ev.cs.find(x=>x.fx);if(fx)res.fx=fx.fx}
+    ev.cs.forEach(x=>(x.fxUsed||[]).forEach(cu=>item(`FX rate ${cu} is not Finance-confirmed`,'confirm','ai_finance','fxu:'+cu,'deal','Finance must confirm the rate with a source and date in Admin → FX.')))}
+   if(r.status==='historical'){if(res.out==='triggered'){R.precedents.push(res);mark(res,'prec',oi)}else mark(res,'ign',oi);continue}
+   results.push(res);
+  }
+  for(const res of results){
+   const r=res.rule,auth=authRule(r);
+   const lane=r.kind==='level'?'sf':(r.lane||'deal');
+   if(r.kind==='confirm'){item(r.question+on,'info',r.role,'rule:'+r.id+':'+oi);mark(res,'unk',oi);continue}
+   if(res.out==='unknown'){
+    (res.miss||[]).forEach(m=>{if(m==='margin'&&r.kind==='level')return;if(m==='unusualCombo'&&unm.length)return;if(m==='target'&&r.kind==='level')return;const it=missItem(m,res,c,oi,hyb);add(it);
+     if(F[m]&&F[m].ask){(F[m].deal?R.askDeal:R.askF).add(F[m].deal?m:oi+':'+m)}});
+    if(r.kind==='level')R.levelUnknown=true;
+    mark(res,'unk',oi);continue}
+   if(res.out==='confirm'){item(`Enter the actual P&L margin per delivery region${on}`,'info','presales','blend:'+oi,null,`Targets differ by region; a blended margin (${fmtPct(res.actual)}) cannot clear them. Uncheck “I only know the blended margin”.`);mark(res,'unk',oi);continue}
+   if(!auth){if(r.status==='observed')item(`Provisional rule “${r.name}” must be confirmed (${res.out==='triggered'?'it applies':'it does not apply'} to this deal)`,'confirm',r.role||'pricing','obs:'+r.id,lane,'Observed in practice but not formally confirmed.');
+    else if(r.status==='confirmed')item(`Rule “${r.name}” is marked Confirmed without source or date`,'confirm','pricing','nosrc:'+r.id,lane,'A confirmed rule needs a source and a date.');
+    else R.demoRules.add(r.id)}
+   if(res.out==='clear'){mark(res,'clear',oi);continue}
+   mark(res,'trig',oi);
+   if(r.kind==='level'){const li=c.levels.findIndex(l=>l.id===r.level);if(li>=0){if(li>R.levelIdx)R.levelIdx=li;R.levelWhy.push({rule:r,li})}continue}
+   const reason=r.kind==='margin'?`${r.name}: ${fmtPct(res.actual)} vs ${OPL[res.op]} ${fmtPct(res.target)} (${fmtPts(res.gap)})`:`${r.name}: ${(res.cs||[]).filter(x=>x.r).map(x=>x.lab+(x.act?' — '+x.act:'')).join(' · ')||'applies to '+lbl(c.models,off.model)}`;
+   const key=r.lane+'|'+r.role;
+   let a=R.approvals.find(x=>x.key===key);
+   if(!a){a={key,lane:r.lane,category:r.category,role:r.role,reasons:[],actions:[],rules:[],auth:true};R.approvals.push(a)}
+   a.reasons.push(reason+on);if(r.action&&!a.actions.includes(r.action))a.actions.push(r.action);a.rules.push(r);if(!auth)a.auth=false;
+   if(!a.category.includes(r.category))a.category+=' / '+r.category;
+   O.approvals++;
+  }
+ });
+ R.info=R.items.filter(x=>x.kind==='info');
+ R.level=c.levels[R.levelIdx]||c.levels[0];
+ R.levelDone=!R.levelUnknown&&!R.info.some(x=>/^(model|geos|amount|margin|blend|globalComplex|atypical|apacCountry)/.test(x.key))&&!!deal.model;
+ /* standard lanes — owners */
+ const sfSign=R.level.role;
+ R.sf={sign:sfSign,signC:contactFor(sfSign,c),prep:contactFor('presales',c),approvals:R.approvals.filter(a=>a.lane==='sf')};
+ R.ai={sign:'ai_owner',signC:contactFor('ai_owner',c),prep:contactFor('client_partner',c),ss:contactFor('sales_specialist',c),esc:contactFor('sales_vp',c),fin:contactFor('ai_finance',c),approvals:R.approvals.filter(a=>a.lane!=='sf')};
+ const total=(()=>{const os=offs().filter(o=>num(o.amount)!=null);if(!os.length)return null;const cu=os[0].cur;return os.every(o=>o.cur===cu)?{v:os.reduce((t,o)=>t+num(o.amount),0),cur:cu}:{mixed:true}})();
+ const ownerChk=(role,x,lane,what)=>{const k='own:'+lane+':'+role;
+  if(!x){item(`Confirm owner: ${roleL(c,role)}`,'confirm',role,k,lane,`No person is configured for this ${what}${deal.sell?' for '+lbl(c.geos,deal.sell):''}. An administrator must add the owner and their signature mandate.`);return}
+  if(!verifiedC(x)){item(`Confirm owner: ${x.name} (${roleL(c,role)})`,'confirm',role,k,lane,'The person is not verified for this role.');return}
+  if(!signOK(x)){item(`Signature mandate to confirm: ${x.name} (${roleL(c,role)})`,'confirm',role,k,lane,'The person is verified for the role, but a formal sign-off mandate (scope and threshold, with source and date) is not recorded. Being named does not grant approval authority.');return}
+  const lim=num(x.limit);if(lim!=null){if(!total||total.mixed)item(`Check ${x.name}'s mandate limit`,'confirm',role,k+':lim',lane,'The deal value cannot be compared with the mandate limit (missing or mixed currencies).');
+   else{const m=moneyCmp(total.v,total.cur,{value:lim,cur:x.limitCur||'USD',alt:{}},c);if(m.miss)item(`Check ${x.name}'s mandate limit`,'confirm','ai_finance',k+':lim',lane,`Mandate limit is in ${x.limitCur}; no Finance FX rate for ${total.cur}.`);else if(m.v>m.t)item(`Deal exceeds ${x.name}'s signature mandate (${fmtM(lim,x.limitCur||'USD')})`,'confirm',role,k+':lim',lane,'A higher authority must be identified for this amount.')}}
+ };
+ if(R.levelDone)ownerChk(sfSign,R.sf.signC,'sf','Salesforce Studio delivery sign-off owner');
+ if(stu())ownerChk('ai_owner',R.ai.signC,'ai','AI Studio business sign-off owner');
+ R.approvals.forEach(a=>{const x=contactFor(a.role,c);if(a.role!==sfSign&&a.role!=='ai_owner')ownerChk(a.role,x,a.lane==='sf'?'sf':'ai',`${a.category} approver`)});
+ if(R.demoRules.size)item(`${R.demoRules.size} applicable rule${R.demoRules.size>1?'s are':' is'} illustrative (demo)`,'confirm','pricing','demo','deal','Thresholds are placeholders until the rule owners confirm them with a source and date.');
+ R.confirm=R.items.filter(x=>x.kind==='confirm');
+ R.n=R.approvals.length;
+ R.status=R.info.length?'info':R.confirm.length?'confirm':R.n?'add':'std';
+ return R;
+}
+
+/* ================= SELLER FORM ================= */
+function formKey(R){const c=C();return JSON.stringify([deal.model,deal.geos,deal.studio,deal.sell,deal.offerings.length,offs().map(o=>{const ms=o.model?marginSet(o,c):null;return[o.model,o.cur,o.blendedOnly,ms&&ms.needed,ms&&ms.rules.map(r=>r.id)]}),[...R.askF].sort(),[...R.askDeal].sort(),clientAsked(c),preview])}
+function clientAsked(c){return !!deal.client||offs().some(o=>o.model&&c.rules.some(r=>r.status!=='historical'&&r.when&&r.when.clients&&r.when.clients.length&&applies({...r.when,clients:[]},o).r!==false))}
+function targetLine(rs,c){return rs.map(r=>`${OPL[r.op]} ${fmtNum(r.target)}%`).join(' / ')}
+const PICON={
+ core:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0176D3"/><path d="M11.2 22.5h10.6a4.2 4.2 0 0 0 .6-8.36A5.6 5.6 0 0 0 11.7 12.6a4.95 4.95 0 0 0-.5 9.9z" fill="#fff"/></svg>',
+ data:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B827C"/><ellipse cx="14" cy="10" rx="6.5" ry="2.6" fill="#fff"/><path d="M7.5 10v10c0 1.45 2.9 2.6 6.5 2.6s6.5-1.15 6.5-2.6V10c0 1.45-2.9 2.6-6.5 2.6S7.5 11.45 7.5 10z" fill="#fff" opacity=".85"/><circle cx="23.5" cy="21.5" r="5" fill="#00A0DF" stroke="#0B827C" stroke-width="1.5"/><path d="M21.2 23.6v-3.9l2.3 2.4 2.3-2.4v3.9" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ marketing:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#FE5C4C"/><path d="M8 13.5h3.2L19.5 9v14l-8.3-4.5H8z" fill="#fff"/><path d="M11.5 18.8l1.2 4.7h2.6l-1.1-4" fill="#fff" opacity=".85"/><path d="M22.5 12.5a5 5 0 0 1 0 7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ agentforce:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5A1BA9"/><path d="M15 6.5l2.1 5.6 5.6 2.1-5.6 2.1L15 21.9l-2.1-5.6-5.6-2.1 5.6-2.1z" fill="#fff"/><path d="M22.5 18.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#C9B6FF"/></svg>',
+ other:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5E6167"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" fill="#fff"/><rect x="17.5" y="9" width="5.5" height="5.5" rx="1.5" fill="#fff" opacity=".8"/><rect x="9" y="17.5" width="5.5" height="5.5" rx="1.5" fill="#fff" opacity=".8"/><rect x="17.5" y="17.5" width="5.5" height="5.5" rx="1.5" fill="#fff" opacity=".6"/></svg>'};
+const picon=id=>PICON[id]||PICON.other;
+function renderForm(R){
+ const c=C(),el=$('form');if(!el)return;
+ const a=document.activeElement,aid=a&&a.id;let ss=null;try{ss=a.selectionStart}catch{}
+ const hyb=deal.model==='hybrid',need=k=>tried&&R.info.some(x=>x.key===k||x.key.startsWith(k+':'))?' need':'';
+ const cur=(i,v)=>`<select id="o${i}-cur" data-k="o.${i}.cur" aria-label="Currency">${CURS.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+ const val=offs().map((o,i)=>`<div class="off">${hyb?`<div class="row" style="margin-top:10px"><b style="flex:1 1 auto;font-size:13px">Offering ${i+1}</b>${deal.offerings.length>1?`<button class="link" data-act="rmOff" data-i="${i}">Remove</button>`:''}</div>
+   <select id="o${i}-model" class="${need('model:'+i).trim()}" data-k="o.${i}.model" aria-label="Offering ${i+1} model"><option value="">Model…</option>${c.models.filter(m=>m.id!=='hybrid').map(m=>`<option value="${esc(m.id)}" ${o.model===m.id?'selected':''}>${esc(m.label)}</option>`).join('')}</select><div style="height:8px"></div>`:''}
+   <div class="row"><input id="o${i}-amount" class="${need('amount:'+i).trim()}" data-k="o.${i}.amount" type="number" inputmode="decimal" min="0" placeholder="Amount (TCV)" value="${esc(o.amount)}" aria-label="Amount" style="flex:2 1 140px">${cur(i,o.cur)}</div></div>`).join('')+(hyb&&deal.offerings.length<3?`<button class="ghost" data-act="addOff" style="margin-top:10px">Add an Offering</button>`:'');
+ const econ=(!deal.model||!deal.geos.length)?'<p class="hint">Appears once the deal type and delivery regions are selected.</p>':offs().map((o,i)=>{
+  if(!o.model)return '';
+  const ms=marginSet(o,c);let h=`<div class="off">${hyb?`<b style="font-size:13px;display:block;margin-top:10px">Offering ${i+1} · ${esc(lbl(c.models,o.model))}</b>`:''}`;
+  const gl=(v,rs)=>{const n=num(v);if(n==null||!rs.length)return '';return rs.map(r=>{const g=n-+r.target;const ok=OPS[r.op||'>='](n,+r.target);return `<div class="gapl ${ok?'ok':'bad'}">${ok?'At or above':'Below'} target · ${fmtPts(g)}</div>`}).join('')};
+  if(o.model==='notsure')h+='<p class="hint">Choose the commercial model to see its target margin.</p>';
+  else if(!ms.rules.length)h+=`<label class="f" for="o${i}-m-_">P&L margin <span>(%)</span></label><input id="o${i}-m-_" data-k="o.${i}.margin._" type="number" step="any" inputmode="decimal" value="${esc(o.margin._??'')}"><p class="hint w">No target configured for ${esc(lbl(c.models,o.model))} — Pricing must confirm it.</p>`;
+  else if(ms.perZone){
+   h+=`<p class="hint">Targets differ by delivery region: enter the actual P&L margin of each.</p>`;
+   if(!o.blendedOnly)h+=ms.needed.map(z=>{const rs=ms.rules.filter(r=>r.zone===z);return `<div class="mrow"><div><label class="f" for="o${i}-m-${z}">${esc(lbl(c.zones,z))} — actual P&L margin <span>(%)</span></label><input id="o${i}-m-${z}" class="${need('margin:'+i+':'+z).trim()}" data-k="o.${i}.margin.${z}" type="number" step="any" inputmode="decimal" value="${esc(o.margin[z]??'')}"></div><div class="hint" style="margin-bottom:12px">Target ${esc(targetLine(rs,c))}</div></div>${gl(o.margin[z],rs)}`}).join('');
+   else h+=`<label class="f" for="o${i}-m-_">Blended margin <span>(%)</span></label><input id="o${i}-m-_" class="${need('margin:'+i+':_').trim()}" data-k="o.${i}.margin._" type="number" step="any" inputmode="decimal" value="${esc(o.margin._??'')}"><p class="hint w">A blended margin cannot clear per-location targets (${esc(ms.needed.map(z=>lbl(c.zones,z)+' '+targetLine(ms.rules.filter(r=>r.zone===z),c)).join(', '))}). The route stays incomplete.</p>`;
+   h+=`<label class="cb"><input type="checkbox" id="o${i}-bo" data-k="o.${i}.blendedOnly" ${o.blendedOnly?'checked':''}> I only know the blended margin</label>`;
+  }else{const rs=ms.rules;
+   h+=`<div class="mrow"><div><label class="f" for="o${i}-m-_">Actual P&L margin <span>(%)</span></label><input id="o${i}-m-_" class="${need('margin:'+i+':'+(rs[0].zone||'_')).trim()}" data-k="o.${i}.margin._" type="number" step="any" inputmode="decimal" value="${esc(o.margin._??o.margin[rs[0].zone]??'')}"></div><div class="hint" style="margin-bottom:12px">Target ${esc(targetLine(rs,c))}${rs[0].zone?' · '+esc(lbl(c.zones,rs[0].zone)):''}</div></div>${gl(o.margin._??o.margin[rs[0].zone],rs)}`}
+  const af=Object.keys(o.f).filter(k=>F[k]&&F[k].ask&&o.f[k]!==''&&o.f[k]!=null);
+  [...R.askF].filter(x=>x.startsWith(i+':')).map(x=>x.split(':')[1]).forEach(k=>{if(!af.includes(k))af.push(k)});
+  for(const k of af){const f=F[k];const id=`o${i}-f-${k}`;const nd=tried&&R.info.some(x=>x.field===k)?'need':'';
+   if(f.t==='enum')h+=`<label class="f" for="${id}">${esc(f.label)}</label><select id="${id}" class="${nd}" data-k="o.${i}.f.${k}"><option value="">Unknown</option>${f.opts.map(([v,l])=>`<option value="${v}" ${o.f[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+   else h+=`<label class="f" for="${id}">${esc(f.label)} <span>${f.t==='pct'?'(%)':'('+esc(o.cur)+(k==='netRevenue'?', net of third-party costs':'')+')'}</span></label><input id="${id}" class="${nd}" data-k="o.${i}.f.${k}" type="number" step="any" inputmode="decimal" value="${esc(o.f[k]??'')}">`}
+  return h+'</div>'}).join('');
+ const dk=['atypical','globalComplex'].filter(k=>R.askDeal.has(k)||(deal[k]!==''&&deal[k]!=null&&(k!=='globalComplex'||deal.geos.length>1)));
+ const tv=v=>(v===true||v==='yes')?'yes':v==='no'?'no':'';
+ const sig=dk.map(k=>`<label class="f" for="d-${k}">${esc(F[k].label)}?</label><select id="d-${k}" class="${need(k).trim()}" data-k="d.${k}">${[['','Unknown'],['no','No'],['yes','Yes']].map(([v,l])=>`<option value="${v}" ${tv(deal[k])===v?'selected':''}>${l}</option>`).join('')}</select>`).join('');
+ const ctry=(R.askDeal.has('apacCountry')||deal.country)&&deal.geos.includes('apac')?`<label class="f" for="d-country">APAC delivery country</label><select id="d-country" class="${need('apacCountry').trim()}" data-k="d.country"><option value="">Select…</option>${(c.countries||[]).map(x=>`<option value="${esc(x.id)}" ${deal.country===x.id?'selected':''}>${esc(x.label)}</option>`).join('')}</select><p class="hint">Asked because a rule depends on the country.</p>`:'';
+ const cl=clientAsked(c)?`<label class="f" for="d-client">Client</label><select id="d-client" class="${need('client').trim()}" data-k="d.client">${[['','Unknown'],['new','New client'],['existing','Existing client']].map(([v,l])=>`<option value="${v}" ${deal.client===v?'selected':''}>${l}</option>`).join('')}</select>`:'';
+ const stale=!!calc&&JSON.stringify(deal)!==calc;
+ const nInfo=R.info.length;
+ el.innerHTML=`
+ <div class="step"><h3><i>1</i>Describe your deal</h3>
+  <label class="f">Deal type</label><div id="d-model" class="chips${need('model')}">${c.models.map(m=>`<button class="chip" data-act="model" data-v="${esc(m.id)}" aria-pressed="${deal.model===m.id}">${esc(m.label)}</button>`).join('')}</div>
+  <label class="f">Salesforce product <span>— select all that apply</span></label><div id="d-products" class="pt${need('products')}">${(c.products||[]).map(p=>`<button class="tile" data-act="prod" data-v="${esc(p.id)}" aria-pressed="${(deal.products||[]).includes(p.id)}">${picon(p.id)}<b>${esc(p.label)}</b><small>${esc(p.sub||'')}</small></button>`).join('')}</div>
+  <label class="f">Delivery regions <span>— where the team works · select all that apply</span></label><div id="d-geos" class="chips${need('geos')}">${c.geos.map(g=>`<button class="chip" data-act="geo" data-v="${esc(g.id)}" aria-pressed="${deal.geos.includes(g.id)}">${esc(g.label)}</button>`).join('')}</div>
+  <label class="f">Deal value and currency</label>${val}
+  <div><label class="f" for="d-studio">Account-owning AI Studio</label><select id="d-studio" class="${need('studio').trim()}" data-k="d.studio"><option value="">Select…</option><optgroup label="AI Studios">${c.studios.filter(x=>(x.group||'ai')==='ai').map(x=>`<option value="${esc(x.id)}" ${deal.studio===x.id?'selected':''}>${esc(x.label)}</option>`).join('')}</optgroup><optgroup label="Other account ownership">${c.studios.filter(x=>(x.group||'ai')==='other').map(x=>`<option value="${esc(x.id)}" ${deal.studio===x.id?'selected':''}>${esc(x.label)}</option>`).join('')}</optgroup><option value="__ns" ${deal.studio==='__ns'?'selected':''}>Not sure</option></select></div>
+  <div><label class="f" for="d-sell">Selling market</label><select id="d-sell" class="${need('sell').trim()}" data-k="d.sell"><option value="">Select…</option>${c.geos.map(g=>`<option value="${esc(g.id)}" ${deal.sell===g.id?'selected':''}>${esc(g.label)}</option>`).join('')}</select></div>
+  <p class="hint">Selling market = the commercial geography of the account, not where delivery happens.</p>
+ </div>
+ <div class="step"><h3><i>2</i>Margin and follow-up questions</h3>${econ}${ctry}${cl}${sig}</div>
+ <details class="step" style="padding:12px 16px"><summary style="cursor:pointer;font-size:13px;font-weight:700">Account name for drafts <span class="mu">(optional)</span></summary><input id="d-account" data-k="d.account" type="text" value="${esc(deal.account)}" style="margin-top:8px" aria-label="Account name"></details>
+ <button class="btn cta" id="getroute" data-act="getRoute">${stale?'Update my approval route':'Get my approval route'}</button>
+ <p class="hint ctah">${tried&&nInfo?`${nInfo} answer${nInfo>1?'s':''} still missing — highlighted above.`:stale?'Your inputs changed: the route shown is outdated.':'Checks your answers and shows your exact next steps.'}</p>
+ <button class="link" data-act="reset">Clear the form</button>`;
+ lastKey=formKey(R);
+ if(aid&&$(aid)){const e=$(aid);e.focus();try{if(ss!=null)e.setSelectionRange(ss,ss)}catch{}}
+}
+function setDeal(k,t){
+ const p=k.split('.'),v=t.type==='checkbox'?t.checked:t.value;
+ if(p[0]==='d')deal[p[1]]=v;
+ else{const o=deal.offerings[+p[1]];if(p.length===3)o[p[2]]=v;else o[p[2]][p[3]]=v}
+ if(deal.model!=='hybrid')deal.offerings[0].model=deal.model;
+}
+function changed(){refresh()}
+
+/* ================= RESULTS ================= */
+const ownName=(x,c)=>x?`${esc(x.name)}${verifiedC(x)?'':' <span class="tag t-vi">to verify</span>'}`:'<span class="tag t-am">Confirm owner</span>';
+function tplFor(c){if(deal.model==='hybrid')return{label:'One Offering per model, then consolidated',ok:false,owner:'client_partner'};const t=c.templates.find(x=>x.model===deal.model);if(!t)return{label:'',ok:false,owner:'pricing'};return{...t,ok:t.verified==='yes'&&/^https:\/\//.test(t.url||'')}}
+const HEAD={std:'Route ready',add:'Route ready',confirm:'Governance confirmation needed',info:'Missing information'};
+const headOf=R=>HEAD[R.status];
+const stCls=st=>st==='std'||st==='add'?'ready':st;
+/* the procedure, as an ordered checklist */
+function routeSteps(R,c){
+ const S=[];const L=R.level,t=tplFor(c);
+ const why=R.levelWhy.filter(w=>w.li===R.levelIdx).map(w=>w.rule.name);
+ const prods=(deal.products||[]).map(p=>lbl(c.products,p)).join(', ')||'the Salesforce products';
+ S.push({sec:'start',lane:'sf',role:'presales',type:'prepare',c:R.sf.prep,action:`Prepare the solution for ${prods}: scope, effort, team, timeline and estimate.`,reason:'Prepares the solution — not an approver.',tpl:'prepare'});
+ S.push({sec:'start',lane:'sf',role:'sales_specialist',type:'sponsor',c:R.ai.ss,action:`Sponsor the Salesforce opportunity and confirm the product scope (${prods}).`,reason:'Sponsors Salesforce opportunities — not a formal sign-off.',tpl:'prepare'});
+ S.push({sec:'start',lane:'ai',role:'client_partner',type:'own',c:R.ai.prep,action:"Align on the account relationship and coordinate the official Offering and P&L in the account's AI Studio.",reason:'Owns the account relationship — not a formal sign-off.',tpl:'prepare'});
+ S.push({sec:'pnl',lane:'ai',role:t.owner||'client_partner',type:'prepare',c:contactFor(t.owner||'client_partner',c),action:t.ok?`Use ${t.label}.`:t.label?`Confirm the template: ${t.label} (link not verified).`:'Confirm which P&L / Offering template applies.',reason:t.ok?'Verified template.':'No verified template link is configured for this deal type.',link:t.ok?t.url:'',tpl:'prepare'});
+ if(R.levelDone)S.push({sec:'sf',lane:'sf',role:R.sf.sign,type:'signoff',c:R.sf.signC,step:'Delivery sign-off',action:`Prepare for the ${L.id} ${L.label} review: ${L.desc.toLowerCase()}.`,reason:why.length?'Level set by: '+why.join(', '):'No escalation rule triggered — lean route.',tpl:'review'});
+ else S.push({sec:'sf',lane:'sf',role:'',c:null,step:'Delivery sign-off',action:'Delivery level not evaluated — the sign-off owner depends on it.',reason:'',tpl:'',na:1});
+ S.push({sec:'ai',lane:'ai',role:'ai_finance',type:'review',c:R.ai.fin,step:'Finance review',action:'Share the P&L: rates, discounts, margin and budget.',reason:'Account economics belong to the owning AI Studio.',tpl:'review'});
+ S.push({sec:'ai',lane:'ai',role:'ai_owner',type:'signoff',c:R.ai.signC,step:'Business sign-off',action:'Present the business case for the account.',reason:'Required at every level.',tpl:'review'});
+ R.approvals.forEach(a=>S.push({sec:'add',lane:a.lane==='sf'?'sf':'ai',role:a.role,type:'approve',c:contactFor(a.role,c),step:a.category+' approval',action:a.actions.join('; ')||'Review and decide.',reason:a.reasons.join(' · '),rules:a.rules.map(r=>r.name),tpl:'exception',prov:!a.auth}));
+ S.push({sec:'esc',lane:'esc',role:'sales_vp',type:'escalation',c:R.ai.esc,action:'Only if the deal is blocked or needs a commercial exception. Not an approval step.',reason:'Escalation path, not an automatic approval.',tpl:'exception'});
+ return S;
+}
+function ckRow(x,i,c){const k='k'+i+':'+x.sec+':'+x.role;
+ if(x.na)return `<div class="ck"><span></span><div><span class="rl">${esc(x.step)}</span><p class="mu">${esc(x.action)}</p></div></div>`;
+ return `<div class="ck ${done.has(k)?'done':''}"><input type="checkbox" data-act="ck" data-v="${esc(k)}" ${done.has(k)?'checked':''} aria-label="Done: ${esc(roleL(c,x.role))}"><div>
+  ${x.step?`<span class="rl">${esc(x.step)}${x.sec==='add'?` <span class="lt">${x.lane==='sf'?'Salesforce Studio':'AI Studio'}</span>`:''}</span>`:''}
+  <div class="who">${esc(roleL(c,x.role))} <span>· ${ownName(x.c,c)}</span></div>
+  <p>${esc(x.action)}</p>${x.rules?`<small><b>Triggered by:</b> ${esc(x.reason)}${x.prov?' · rule not yet confirmed':''}</small>`:x.reason?`<small>${esc(x.reason)}</small>`:''}
+  <div class="bt">${x.link?`<a class="ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(x.link)}" target="_blank" rel="noopener">Open template</a>`:''}${x.tpl?`<button class="ghost" data-act="mail" data-v="${i}">Draft email</button>`:''}</div></div></div>`}
+function keyLine(R,c){
+ const L=R.level,why=R.levelWhy.filter(w=>w.li===R.levelIdx).map(w=>w.rule.name);
+ const lv=R.levelDone?`<span>Delivery level: <b>${esc(L.id+' '+L.label)}</b>${why.length?' — '+esc(why.join(', ')):''}</span>`:'<span>Delivery level: <b>not evaluated</b></span>';
+ const mg=R.offs.flatMap(O=>O.margins.filter(m=>m.actual!=null).map(m=>`<span>${esc(m.zone?lbl(c.zones,m.zone):'Margin')}: <b>${fmtPct(m.actual)}</b> vs ${OPL[m.op]}${fmtNum(m.target)}% <b class="${m.gap==null?'':m.gap>=0?'ok':'bad'}">${m.gap!=null?fmtPts(m.gap):''}</b></span>`)).join('');
+ return `<div class="keyl">${lv}${mg}</div>`}
+function itemList(items,c,cls,go){return items.map((x,i)=>`<div class="mi"><span class="n">${i+1}</span><div><b>${esc(x.text)}</b>${x.why?`<small>${esc(x.why)}</small>`:''}${cls==='gov'?`<small>Resolved by: ${esc(roleL(c,x.role))}</small>`:''}</div>${go?`<button class="ghost" style="min-height:36px;padding:5px 11px;font-size:13px" data-act="goField" data-v="${esc(x.key)}">Go to field</button>`:'<span></span>'}</div>`).join('')}
+function routeHTML(R,c){
+ const st=R.status,head=headOf(R),cls=stCls(st);
+ const gov=R.confirm;
+ if(st==='info'){
+  return `<section class="sum s-info" aria-live="polite"><span class="pill s-info"><i></i>Missing information</span><h2>Enter ${R.info.length} answer${R.info.length>1?'s':''} to get your route</h2><p class="sub">Nothing is exempted or escalated until ${R.info.length>1?'they are':'it is'} provided. Then click “Get my approval route” again.</p>
+   <div class="box miss"><b>What you need to enter</b>${itemList(R.info,c,'miss',true)}</div>
+   ${gov.length?`<div class="box gov"><b>Also pending governance confirmation (${gov.length})</b><p>Rule or owner gaps — not something you can fix by entering values.</p>${itemList(gov,c,'gov',false)}</div>`:''}</section>`}
+ const S=routeSteps(R,c),idx=x=>S.indexOf(x),sec=k=>S.filter(x=>x.sec===k);
+ const nextI=S.findIndex((x,i)=>!x.na&&!done.has('k'+i+':'+x.sec+':'+x.role));
+ const L=R.level,why=R.levelWhy.filter(w=>w.li===R.levelIdx).map(w=>w.rule.name);
+ const lvH=`<div class="lv" role="img" aria-label="Delivery level ${R.levelDone?L.id:'not evaluated'}">${c.levels.map((l,i)=>`<span class="${R.levelDone&&i===R.levelIdx?'on':R.levelDone&&i<R.levelIdx?'past':''}"><b>${esc(l.id)}</b>${esc(l.label)}</span>`).join('')}</div><small class="lvw">${R.levelDone?(why.length?'Set by: '+esc(why.join(', ')):'No escalation rule triggered'):'Delivery level not evaluated'}</small>`;
+ const ms=R.offs.flatMap(O=>O.margins.filter(m=>m.actual!=null&&!m.blended));
+ const gH=ms.map(m=>{const lo=Math.floor(Math.min(m.actual,m.target)-10),hi=Math.ceil(Math.max(m.actual,m.target)+10),pc=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));const ok=m.gap>=0;
+  return `<div class="ga"><span class="gl">${esc(m.zone?lbl(c.zones,m.zone):'Margin')}</span><span class="gt" aria-hidden="true"><i class="${ok?'ok':'bad'}" style="width:${pc(m.actual)}%"></i><u style="left:${pc(m.target)}%"></u></span><span class="gv"><b>${fmtPct(m.actual)}</b> <span class="mu">/ ${OPL[m.op]}${fmtNum(m.target)}%</span> <b class="${ok?'ok':'bad'}">${fmtPts(m.gap)}</b></span></div>`}).join('');
+ const sub=st==='confirm'?`Expected procedure — ${gov.length} governance point${gov.length>1?'s':''} to confirm before relying on it.`:R.n?`${R.n} additional approval${R.n>1?'s':''} on top of the two standard sign-offs.`:'No additional approval. Both standard sign-offs still apply.';
+ const node=(x)=>{const i=idx(x),k='k'+i+':'+x.sec+':'+x.role,nx=i===nextI;
+  if(x.na)return `<div class="nd na"><span class="av">?</span><div class="tx"><b>${esc(x.step)}</b><small>${esc(x.action)}</small></div></div>`;
+  const ok=x.c&&verifiedC(x.c),ini=x.c?String(x.c.name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase():'?';
+  const formal=x.type==='signoff'||x.type==='approve',mOK=formal?signOK(x.c):true;
+  return `<div class="nd ${done.has(k)?'done':''} ${x.sec==='add'?'xa':''} ${nx?'next':''}" title="${esc(x.reason||'')}"><span class="av ${!x.c?'unk':ok&&mOK?'':'demo'}">${esc(ini)}</span>
+   <div class="tx"><b>${nx?'<span class="nx">Next</span>':''}${esc(roleL(c,x.role))}</b><span class="nm">${x.c?esc(x.c.name):'<span class="co">Confirm owner</span>'}${x.c&&!ok?' <em>to verify</em>':''}${x.c&&ok&&formal&&!mOK?' <em>mandate to confirm</em>':''}</span><span class="ty t-${x.type}">${esc(RESP[x.type]||'')}</span><small>${esc(x.action)}</small>${x.rules?`<span class="rc">⚑ ${esc(x.rules.join(', '))}${x.prov?' · unconfirmed':''}</span>`:''}</div>
+   <div class="ac">${x.link?`<a class="ib" href="${esc(x.link)}" target="_blank" rel="noopener" title="Open template" aria-label="Open template">↗</a>`:''}${x.tpl?`<button class="ib" data-act="mail" data-v="${i}" title="Draft email" aria-label="Draft email to ${esc(roleL(c,x.role))}">✉</button>`:''}<button class="ib ckb" data-act="ck2" data-v="${esc(k)}" aria-pressed="${done.has(k)}" title="Mark as done" aria-label="Mark done">✓</button></div></div>`};
+ const laneCol=(k,t)=>`<div class="lc"><span class="lh">${t}</span>${sec(k).map(node).join('')}${R.confirm.filter(x=>x.lane===k).map(x=>`<span class="lw">⚠ ${esc(x.text)}</span>`).join('')}</div>`;
+ const step=(n,t,inner,cls='')=>`<li class="ts ${cls}"><span class="dot">${n}</span><div class="tb"><h4>${t}</h4>${inner}</div></li>`;
+ return `<section class="sum rh s-${cls}" aria-live="polite"><div class="rhl"><span class="pill s-${cls}"><i></i>${esc(head)}</span><h2>${st==='confirm'?'Your route':'Your approval route'}</h2><p class="sub">${esc(sub)}</p></div>
+  <div class="rhv"><div><span class="cap">Delivery level</span>${lvH}</div>${gH?`<div><span class="cap">Margin vs target</span>${gH}</div>`:''}</div>
+  ${gov.length?`<details class="gv2"><summary><span>⚠</span> ${gov.length} governance point${gov.length>1?'s':''} to confirm <small>— not fixable by entering values</small></summary>${itemList(gov,c,'gov',false)}</details>`:''}</section>
+ <ol class="tl">
+  ${step(1,'Start here — contact first',`<div class="g3">${sec('start').map(node).join('')}</div>`)}
+  ${step(2,'P&L / Offering template',sec('pnl').map(node).join(''))}
+  ${step(3,'Sign-offs — both lanes in parallel',`<div class="g2">${laneCol('sf','A · Salesforce Studio')}${laneCol('ai','B · Account AI Studio')}</div>`)}
+  ${step(R.n?4:'4',`Additional approvals <span class="cnt ${R.n?'on':''}">${R.n}</span>`,R.n?`<div class="g2">${sec('add').map(node).join('')}</div>`:`<p class="none">None under the current${st==='confirm'?' (unconfirmed)':''} rules.</p>`,R.n?'hot':'')}
+  ${step(5,'Escalation — only if needed',`<div class="g2">${sec('esc').map(node).join('')}</div>`,'esc')}
+ </ol>
+ <div class="acts"><button class="ghost" data-act="slack">Copy Slack summary</button><button class="ghost" data-act="suggest" data-v="route">This route is wrong</button></div>
+ ${whyHTML(R,c)}`}
+function whyHTML(R,c){
+ const OUT={trig:['Triggered','t-am'],clear:['Not triggered','t-ok'],unk:['Not evaluated','t-gy']};
+ const act=c.rules.map(r=>({r,s:(()=>{const xs=(R.byRule[r.id]||[]).map(x=>x.state);for(const s of['trig','unk','clear'])if(xs.includes(s))return s;return null})()})).filter(x=>x.s&&(x.s!=='clear'||x.r.kind==='margin'||x.r.kind==='level'));
+ const whyH=act.map(({r,s})=>{const x=(R.byRule[r.id]||[]).map(y=>y.res).find(y=>y&&(y.actual!=null||y.cs));const v=x?(x.actual!=null?`your margin ${fmtPct(x.actual)}${x.blended?' (blended)':''}`:(x.cs||[]).map(y=>y.act).filter(Boolean).join(' · ')):'';
+  const mk=r.kind==='margin'&&s==='clear'?`Compliant`:OUT[s][0];
+  return `<div class="wr"><div><b>${esc(r.name)}</b> <span class="st st-${r.status}">${STL[r.status]}</span><small>If ${esc(whenTxt(r,c))}: ${esc(ruleIf(r,c))}${v?' — '+esc(v):''}</small><small>Then ${esc(ruleThen(r,c))} · Source: ${esc(r.source||'none')}${r.date?' · '+esc(r.date):''}</small></div><span class="tag ${OUT[s][1]}">${esc(mk)}</span></div>`}).join('');
+ return `<details class="why"><summary>Why this route? (${act.length} active rule${act.length>1?'s':''})</summary>${whyH||'<p class="hint" style="padding-bottom:12px">No rule is active yet.</p>'}${R.precedents.length?`<div class="wr"><div><b>Historical precedents (never decide)</b><small>${esc(R.precedents.map(p=>p.rule.name).join(', '))}</small></div></div>`:''}</details>`}
+/* run fn with the deal as it was when the route was calculated */
+function atCalc(fn){if(!calc)return fn();const cur=deal;deal=JSON.parse(calc);try{return fn()}finally{deal=cur}}
+function renderResults(){
+ const c=C(),el=$('res');if(!el)return;
+ const stale=!!calc&&JSON.stringify(deal)!==calc;
+ if(!calc){updJump('cta');
+  el.innerHTML=`${prevBanner()}<section class="sum s-stale"><span class="pill s-stale"><i></i>Not calculated yet</span><h2>Get your exact next steps</h2><p class="sub">Answer four questions, add the margin, then click <b>Get my approval route</b>.</p>
+   <div class="howto"><div><b>1 · Describe the deal</b>Deal type, delivery regions, value, and the account's AI Studio and selling market.</div><div><b>2 · Answer follow-ups</b>Only the questions your deal needs appear — margin first.</div><div><b>3 · Get your route</b>Who to contact first, the template, both sign-off lanes and any extra approvals.</div></div></section>
+   <p class="foot">${esc(cfgName())}. The navigator never signs, prices or tracks deals. Nothing is sent from this tool.</p>`;return}
+ const body=atCalc(()=>routeHTML(calcR,c));
+ updJump(stale?'stale':stCls(calcR.status));
+ el.innerHTML=`${prevBanner()}${stale?`<div class="stale-b" role="status"><div><b>Route outdated</b><small>You changed your inputs. The previous result is no longer valid.</small></div><button class="btn" data-act="getRoute">Update my approval route</button></div><div class="stale" inert aria-hidden="true">${body}</div>`:body}
+ <p class="foot">${esc(cfgName())}. The navigator never signs, prices or tracks deals. Nothing is sent from this tool.</p>`;
+}
+const prevBanner=()=>preview?`<div class="preview">Previewing the unpublished draft${testing?' · test scenario “'+esc(testing)+'”':''} <button class="ghost" data-act="endPreview">Back to Admin</button></div>`:testing?`<div class="preview">Test scenario “${esc(testing)}” loaded from Admin <button class="ghost" data-act="reset">Clear</button></div>`:'';
+function updJump(st){const j=$('jump');if(!j)return;j.hidden=view!=='route'||st==='cta';j.className='jump s-'+st;const t={cta:'Get my approval route',stale:'Update my approval route',ready:'View your route',confirm:'View your route',info:'See what is missing'}[st];j.dataset.act=st==='cta'||st==='stale'?'getRoute':'jump';j.innerHTML=(st==='cta'||st==='stale'?'':'<i></i>')+esc(t)}
+function cfgName(){if(preview&&draft)return 'Draft rules (unpublished)';return liveMeta.builtIn?'Demo rules — illustrative thresholds; owners as configured':`Rules v${liveMeta.n}${liveMeta.at?' · '+new Date(liveMeta.at).toLocaleDateString():''}`}
+function whenTxt(r,c){const w=r.when||{},p=[];
+ if(w.models&&w.models.length)p.push(w.models.map(m=>lbl(c.models,m)).join(' / '));
+ if(w.studios&&w.studios.length)p.push(w.studios.map(s=>lbl(c.studios,s)).join(' / '));
+ if(w.clients&&w.clients.length)p.push(w.clients.join(' / ')+' client');
+ if(w.geos&&w.geos.length)p.push('delivery in '+w.geos.map(g=>lbl(c.geos,g)).join(' / '));
+ if(w.sells&&w.sells.length)p.push('sold from '+w.sells.map(g=>lbl(c.geos,g)).join(' / '));
+ if(r.zone)p.push('zone '+lbl(c.zones,r.zone));
+ return p.length?p.join(' · '):'any deal'}
+function ruleIf(r,c){if(r.kind==='margin')return `margin ${OPL[r.op]} ${fmtNum(r.target)}%${bandTxt(r)?' · '+bandTxt(r):''}`;
+ if(r.kind==='confirm')return r.question;const cs=(r.conds||[]).map(condTxt);return cs.length?cs.join(r.logic==='any'?' OR ':' AND '):'always'}
+function ruleThen(r,c){if(r.kind==='margin')return `below target → ${r.category} approval — ${roleL(c,r.role)}`;
+ if(r.kind==='level'){const l=c.levels.find(x=>x.id===r.level);return `Salesforce delivery level ${r.level}${l?' '+l.label:''}`}
+ if(r.kind==='confirm')return `route incomplete — ${roleL(c,r.role)}`;return `${r.category} approval — ${roleL(c,r.role)}`}
+
+/* ================= EMAIL / SLACK ================= */
+function vars(c,extra){const os=offs().filter(o=>o.model);
+ return Object.assign({account:deal.account||'[Account]',model:deal.model==='hybrid'?os.map(o=>lbl(c.models,o.model)).join(' + '):lbl(c.models,deal.model),amount:os.map(o=>fmtM(num(o.amount),o.cur)).join(' + ')||'[amount]',
+  locations:deal.geos.map(g=>lbl(c.geos,g)).join(', ')||'[locations]',studio:stu()?lbl(c.studios,stu()):'[AI Studio]',products:(deal.products||[]).map(p=>lbl(c.products,p)).join(', ')||'[products]',sender:'[Your name]',name:'[Name]',reason:'',action:'',lane:''},extra)}
+const fill=(s,v)=>String(s||'').replace(/\{(\w+)\}/g,(m,k)=>v[k]??m);
+function openMail(v){
+ const c=C();atCalc(()=>{const S=routeSteps(calcR,c),r=S[+v];if(!r)return;
+ const tpl=c.emails[r.tpl]||c.emails.review;
+ const x=r.c;const to=x&&x.email?x.email:'';
+ const vv=vars(c,{name:x?String(x.name).split(' ')[0]:'[Name]',reason:r.reason||'',action:r.action||'',lane:r.lane==='sf'?'Salesforce Studio delivery':'AI Studio business'});
+ modal(`<h2>Draft email — ${esc(roleL(c,r.role))}</h2><p class="hint">Edit before sending. Nothing is sent from this tool.</p>
+  <label class="f" for="m-to">To</label><input id="m-to" type="text" value="${esc(to)}">${!x?`<p class="hint w">Confirm owner — ask the Client Partner who holds this role.</p>`:!x.email?`<p class="hint w">No email configured for ${esc(x.name)} — add the address.</p>`:''}
+  <label class="f" for="m-sub">Subject</label><input id="m-sub" type="text" value="${esc(fill(tpl.subject,vv))}">
+  <label class="f" for="m-body">Message</label><textarea id="m-body" style="min-height:230px">${esc(fill(tpl.body,vv))}</textarea>
+  <div class="acts"><button class="btn" data-act="copymail">Copy</button>${mcp?'<button class="ghost" data-act="gmail">Create Gmail draft</button>':''}<button class="ghost" data-act="close">Close</button></div><p class="hint" id="m-st"></p>`)});
+}
+function slackTxt(){const c=C(),R=calcR;return atCalc(()=>{const S=routeSteps(R,c);
+ const row=x=>x.na?`   • ${x.step}: ${x.action}`:`   • ${x.step?x.step+': ':''}${roleL(c,x.role)} [${RESP[x.type]||''}]${x.c?' — '+x.c.name+(verifiedC(x.c)?'':' (to verify)'):' — confirm owner'}: ${x.action}${x.rules?' [rule: '+x.rules.join(', ')+']':''}`;
+ const g=k=>S.filter(x=>x.sec===k).map(row).join('\n');
+ return [`*Deal route*${deal.account?' — '+deal.account:''}: ${[lbl(c.models,deal.model),(deal.products||[]).map(p=>lbl(c.products,p)).join('/'),deal.geos.map(g=>lbl(c.geos,g)).join(' + '),offs().map(o=>fmtM(num(o.amount),o.cur)).join(' + '),stu()?lbl(c.studios,stu()):''].filter(Boolean).join(' · ')}`,
+  `*${headOf(R)}*`,R.levelDone?`Delivery level: ${R.level.id} ${R.level.label}`:'Delivery level: not evaluated',
+  '1. Start here',g('start'),'2. P&L / Offering',g('pnl'),'3a. Salesforce Studio',g('sf'),'3b. Account AI Studio',g('ai'),`4. Additional approvals (${R.n})`,g('add')||'   • None','5. Escalation (only if needed)',g('esc'),
+  ...(R.confirm.length?['Governance confirmation needed:',...R.confirm.map(x=>`   – ${x.text}`)]:[]),
+  `_Guidance only — does not replace official Globant approvals or signature authority. ${cfgName()}._`].join('\n')})}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{modal(`<h2>Copy</h2><p class="hint">Select all and copy.</p><textarea id="cp" style="min-height:220px">${esc(t)}</textarea><div class="acts"><button class="ghost" data-act="close">Close</button></div>`);$('cp').select()}}
+
+/* ================= ADMIN ================= */
+const canW=()=>isAdmin;
+function ensureDraft(){if(!draft){draft=clone(live)}}
+function getP(o,p){return p.split('.').reduce((a,k)=>a==null?a:a[k],o)}
+function setP(o,p,v){const ks=p.split('.'),last=ks.pop();const t=ks.reduce((a,k)=>a[k]??(a[k]={}),o);t[last]=v}
+const L2=list=>list.map(x=>[x.id,x.label]);
+function renderAdmin(){const c=AD(),ro=!canW();$('main').innerHTML=`<div class="abar">${abarH()}</div><div class="adm">${navH()}<section class="ed" id="ed">${editorH(c,ro)}</section></div>`}
+function navH(){const c=AD();const cur=(s,id)=>adm.sec===s&&(id==null||adm.id===id);
+ const kinds=[['level','Delivery escalation'],['margin','Margin targets'],['trigger','Additional approvals'],['confirm','To-confirm rules']];
+ return `<nav class="anav" aria-label="Rules">
+ <h5>Test</h5><button class="ti" data-act="asel" data-sec="scen" aria-current="${cur('scen')}"><span class="n">Test scenarios</span></button><button class="ti" data-act="asel" data-sec="tree" aria-current="${cur('tree')}"><span class="n">Decision tree (current deal)</span></button>
+ ${kinds.map(([k,l])=>`<h5>${l}</h5>${c.rules.map(r=>r.kind===k?`<button class="ti lv1" data-act="asel" data-sec="rule" data-id="${esc(r.id)}" aria-current="${cur('rule',r.id)}"><span class="n">${esc(r.name)}</span><span class="st st-${r.status}">${STL[r.status]}</span></button>`:'').join('')}${canW()?`<button class="ti lv1" data-act="addRule" data-v="${k}" style="color:var(--mute)">+ Add rule</button>`:''}`).join('')}
+ <h5>Lanes & owners</h5>${[['levels','Delivery levels'],['roles','Roles'],['contacts','Owners & mandates']].map(([k,l])=>`<button class="ti" data-act="asel" data-sec="${k}" aria-current="${cur(k)}"><span class="n">${l}</span></button>`).join('')}
+ <h5>Reference data</h5>${[['geos','Regions & countries'],['products','Salesforce products'],['fx','Finance FX table'],['zones','Margin zones & delivery mapping'],['combos','Usual delivery combinations'],['studios','AI Studios'],['templates','P&L references'],['emails','Email templates']].map(([k,l])=>`<button class="ti" data-act="asel" data-sec="${k}" aria-current="${cur(k)}"><span class="n">${l}</span></button>`).join('')}
+ <h5>Governance</h5><button class="ti" data-act="asel" data-sec="history" aria-current="${cur('history')}"><span class="n">Versions & rollback</span></button>${canW()?`<button class="ti" data-act="asel" data-sec="sugg" aria-current="${cur('sugg')}"><span class="n">Suggestions</span><span class="badge">${suggestions.length}</span></button>`:''}
+ </nav>`}
+function abarH(){return !canW()?`<div class="info"><b>Read-only</b>You can view every rule and suggest a correction. Editing is limited to the editors of this page.</div><button class="btn" data-act="suggest" data-v="${esc(adm.sec==='rule'?adm.id:adm.sec)}">Suggest a correction</button>`
+ :`<div class="info"><b>${draft?`Draft${draftDirty?' · unsaved changes':' · saved'}`:`Live: ${esc(cfgName())}`}</b>${draft?'Changes stay in the draft until published.':'Edit any field to start a draft; live rules are unaffected until you publish.'} Editing rights rely on this page's sharing settings — not a production permission system.${LOCAL?' Local preview: nothing is stored.':!db?' Storage unavailable: changes stay in this tab.':''}</div>
+ <button class="ghost" data-act="testDraft" ${draft?'':'disabled'}>Test with draft</button><button class="ghost" data-act="saveDraft" ${draft&&draftDirty?'':'disabled'}>Save draft</button><button class="btn" data-act="publish" ${draft?'':'disabled'}>Publish…</button>${draft?'<button class="link" data-act="discard">Discard</button>':''}`}
+function fI(p,v,o={}){return `<input id="p-${p.replace(/\./g,'-')}" data-p="${p}" ${o.num?'data-num="1"':''} type="${o.type||(o.num?'number':'text')}" ${o.num?'step="any" inputmode="decimal"':''} value="${esc(v??'')}" ${o.ro?'disabled':''} ${o.ph?`placeholder="${esc(o.ph)}"`:''} aria-label="${esc(o.al||p)}">`}
+function fS(p,v,opts,o={}){return `<select id="p-${p.replace(/\./g,'-')}" data-p="${p}" ${o.bool?'data-bool="1"':''} ${o.ro?'disabled':''} aria-label="${esc(o.al||p)}">${opts.map(([k,l])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`}
+function fChips(p,arr,opts,ro){arr=arr||[];return `<div class="chips">${opts.map(([k,l])=>`<button class="chip sm" data-act="tog" data-p="${p}" data-v="${esc(k)}" aria-pressed="${arr.includes(k)}" ${ro?'disabled':''}>${esc(l)}</button>`).join('')}</div>`}
+function tableEd(key,rows,cols,ro,fixed){
+ return `<div class="tbl"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(([k,l,t,o])=>`<td>${t==='sel'?fS(`${key}.${i}.${k}`,r[k],o,{ro,al:l}):fI(`${key}.${i}.${k}`,r[k],{ro,num:t==='num',type:t==='date'?'date':undefined,al:l})}</td>`).join('')}<td>${ro||fixed?'':`<button class="x" data-act="rmRow" data-p="${key}" data-i="${i}" aria-label="Delete row">✕</button>`}</td></tr>`).join('')}</tbody></table></div>${ro||fixed?'':`<button class="ghost" data-act="addRow" data-p="${key}" style="margin-top:8px">Add row</button>`}`}
+function editorH(c,ro){
+ const s=adm.sec;
+ if(s==='rule'){const i=c.rules.findIndex(r=>r.id===adm.id);return i<0?'<p class="hint">Select a rule.</p>':ruleEd(c,i,ro)}
+ if(s==='scen')return scenH(c,ro);
+ if(s==='tree')return `<h2>Decision tree</h2><p class="sub">All rules of the ${draft?'draft':'live'} configuration, highlighted for the deal currently in Find my route.</p>`+treeH(c,evaluate(c));
+ if(s==='levels')return `<h2>Delivery levels</h2><p class="sub">Salesforce Studio lane. The highest level triggered by the escalation rules applies; intermediate levels are not added as extra meetings.</p>`+tableEd('levels',c.levels,[['id','Level','text'],['label','Name','text'],['role','Sign-off role','sel',L2(c.roles.filter(r=>r.lane==='sf'))],['desc','Review scope','text']],ro,true);
+ if(s==='roles')return `<h2>Roles</h2><p class="sub">What each role does in the route. A role or job title never implies signature authority — mandates are recorded per person in Owners & mandates.</p>`+tableEd('roles',c.roles,[['id','Id','text'],['label','Label','text'],['lane','Lane','sel',[['sf','Salesforce Studio'],['ai','Account AI Studio'],['esc','Escalation']]],['resp','Responsibility','sel',Object.entries(RESP)]],ro);
+ if(s==='contacts')return `<h2>Owners & mandates</h2><p class="sub">Role, person, scope, threshold and signature mandate are independent. A formal sign-off counts only with person “Verified”, mandate “Formal sign-off”, status “Confirmed”, a source and a date. Empty scope = any. Threshold = maximum deal value of the mandate (empty = no limit recorded). Without a configured person the route shows “Confirm owner”.</p>`+tableEd('contacts',c.contacts,[['role','Role','sel',L2(c.roles)],['name','Person','text'],['person','Person status','sel',[['verified','Verified'],['to_verify','To verify']]],['region','Scope — selling market','sel',[['','Any'],...L2(c.geos)]],['studio','Scope — AI Studio','sel',[['','Any'],...L2(c.studios)]],['mandate','Mandate','sel',[['none','None'],...Object.entries(RESP)]],['limit','Threshold (max)','num'],['limitCur','Currency','sel',CURS.filter(x=>x!=='Other').map(x=>[x,x])],['mandateStatus','Mandate status','sel',[['to_confirm','To confirm'],['confirmed','Confirmed']]],['email','Business email','text'],['source','Source','text'],['verified','Verified on','date']],ro)+`<p class="hint" style="margin-top:10px">Production rule: no demo or placeholder names here.</p>`;
+ if(s==='fx')return `<h2>Finance FX table</h2><p class="sub">Rate = value of 1 unit in USD. Used only when a rule has no threshold in the deal currency. Without a rate, the route asks Finance instead of guessing. A rate counts as official only when Finance-confirmed with source and date.</p>`+tableEd('fx',c.fx,[['cur','Currency','text'],['rate','1 unit = USD','num'],['date','Date','date'],['source','Source','text'],['status','Status','sel',[['demo','Demo'],['confirmed','Finance-confirmed']]]],ro);
+ if(s==='zones')return `<h2>Margin zones</h2><p class="sub">Margin category of each delivery location, by selling region. “*” = any selling region; a specific row wins.</p>`+tableEd('zoneMap',c.zoneMap,[['sell','Selling region','sel',[['*','* (any)'],...L2(c.geos)]],['geo','Delivery location','sel',L2(c.geos)],['zone','Margin zone','sel',L2(c.zones)]],ro)+`<h3 style="margin-top:18px;font-size:15px">Zones</h3>`+tableEd('zones',c.zones,[['id','Id','text'],['label','Label','text']],ro);
+ if(s==='combos')return `<h2>Usual delivery combinations</h2><p class="sub">Two-location combinations that are standard onshore + nearshore and must not trigger global delivery on their own.</p>`+tableEd('usualCombos',c.usualCombos,[['a','Location A','sel',L2(c.geos)],['b','Location B','sel',L2(c.geos)]],ro);
+ if(s==='studios')return `<h2>Account ownership</h2><p class="sub">Options of “Account-owning AI Studio”, from the FY2026 Finance reporting categories. Group “AI Studio” or “Other account ownership”. “Not sure” is always offered. A label never implies an approval owner — owners are set in Owners & delegations.</p>`+tableEd('studios',c.studios,[['id','Id','text'],['label','Label','text'],['group','Group','sel',[['ai','AI Studio'],['other','Other account ownership']]]],ro);
+ if(s==='products')return `<h2>Salesforce products</h2><p class="sub">Options of the “Salesforce product” field. Rules can filter on them, but no product-specific approval rule exists until one is confirmed.</p>`+tableEd('products',c.products||[],[['id','Id (core, data, marketing, agentforce use their icon)','text'],['label','Label','text'],['sub','Sub-label','text']],ro);
+ if(s==='geos')return `<h2>Regions</h2><p class="sub">Used for both the selling market and the delivery regions. A delivery region without a row in “Margin zones & delivery mapping” makes the route ask for governance confirmation instead of assuming a treatment.</p>`+tableEd('geos',c.geos,[['id','Id','text'],['label','Label','text']],ro)+`<h3 style="margin-top:18px;font-size:15px">APAC delivery countries</h3><p class="sub">Asked to the seller only when an active rule uses the “APAC delivery country” condition.</p>`+tableEd('countries',c.countries||[],[['id','Id','text'],['label','Label','text']],ro);
+ if(s==='templates')return `<h2>P&L references</h2><p class="sub">A link is shown to sellers only if it is https and marked verified. Otherwise they see who confirms the correct P&L.</p>`+tableEd('templates',c.templates,[['model','Model','sel',L2(c.models)],['label','Label','text'],['url','Link (https)','text'],['verified','Verified','sel',[['no','No'],['yes','Yes']]],['owner','Who confirms','sel',L2(c.roles)]],ro);
+ if(s==='emails')return `<h2>Email templates</h2><p class="sub">Placeholders: {account} {model} {products} {amount} {locations} {studio} {name} {action} {reason} {lane} {sender}.</p>`+['prepare','review','exception'].map(k=>`<fieldset><legend>${k}</legend><label class="f">Subject</label>${fI(`emails.${k}.subject`,c.emails[k].subject,{ro,al:k+' subject'})}<label class="f">Body</label><textarea id="p-emails-${k}-body" data-p="emails.${k}.body" ${ro?'disabled':''} style="min-height:190px">${esc(c.emails[k].body)}</textarea></fieldset>`).join('');
+ if(s==='history')return histH();
+ if(s==='sugg')return suggH();
+ return '';
+}
+function scenH(c,ro){const saved=deal;
+ const rows=(c.scenarios||[]).map((sc,i)=>{deal=clone(sc.deal);const R=evaluate(c);deal=saved;const head=headOf(R);
+  return `<tr><td>${ro?esc(sc.name):fI(`scenarios.${i}.name`,sc.name,{al:'Scenario name'})}</td><td><span class="tag ${R.status==='std'||R.status==='add'?'t-ok':R.status==='info'?'t-am':'t-vi'}">${esc(head)}</span></td><td>${R.levelDone?esc(R.level.id+' '+R.level.label):'Not evaluated'}</td><td>${R.n}</td><td>${R.items.length}</td><td><button class="ghost" data-act="runScen" data-i="${i}">Open</button>${ro?'':`<button class="x" data-act="rmRow" data-p="scenarios" data-i="${i}" aria-label="Delete">✕</button>`}</td></tr>`}).join('');
+ return `<h2>Test scenarios</h2><p class="sub">Fictional test deals, kept here only. Results use the ${draft?'draft':'live'} rules. “Open” loads the deal into Find my route.</p>
+ <div class="tbl"><table class="res"><thead><tr><th>Scenario</th><th>Status</th><th>Delivery level</th><th>Approvals</th><th>Open points</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+ ${ro?'':'<button class="ghost" data-act="saveScen" style="margin-top:10px">Save the deal currently in Find my route as a scenario</button>'}`}
+function ruleEd(c,i,ro){
+ const r=c.rules[i],P=`rules.${i}`;
+ const laneSel=()=>`<div class="grid2"><div><label class="f">Lane</label>${fS(P+'.lane',r.lane,[['sf','A · Salesforce Studio'],['ai','B · Account AI Studio']],{ro,al:'Lane'})}</div><div><label class="f">Category</label>${fS(P+'.category',r.category,[['Delivery','Delivery'],['Finance','Finance'],['Legal','Legal'],['Business','Business'],['Other','Other']],{ro,al:'Category'})}</div></div><label class="f">Approver role</label>${fS(P+'.role',r.role,L2(c.roles),{ro,al:'Approver role'})}`;
+ let h=`<h2>${esc(r.name)}</h2><p class="sub">${KIND[r.kind]} · <span class="st st-${r.status}">${STL[r.status]}</span>${r.status==='confirmed'&&!authRule(r)?' · <b class="bad">needs source and effective date to be authoritative</b>':''}</p>
+ <div class="grid2"><div><label class="f">Name</label>${fI(P+'.name',r.name,{ro,al:'Name'})}</div><div><label class="f">Status</label>${fS(P+'.status',r.status,[['confirmed','Confirmed — authoritative (needs source + date)'],['observed','Provisional — observed, not confirmed'],['historical','Historical — precedent, never decides'],['demo','Demo — illustrative']],{ro,al:'Status'})}</div></div>
+ <fieldset><legend>Applies when (empty = any)</legend>
+  <label class="f">Deal type</label>${fChips(P+'.when.models',r.when?.models,L2(c.models).filter(m=>m[0]!=='hybrid'),ro)}
+  <label class="f">Account AI Studio</label>${fChips(P+'.when.studios',r.when?.studios,L2(c.studios),ro)}
+  <label class="f">Salesforce products</label>${fChips(P+'.when.products',r.when?.products,L2(c.products||[]),ro)}
+  <label class="f">Client</label>${fChips(P+'.when.clients',r.when?.clients,[['new','New'],['existing','Existing']],ro)}
+  <label class="f">Delivery location (any of)</label>${fChips(P+'.when.geos',r.when?.geos,L2(c.geos),ro)}
+  <label class="f">Selling region</label>${fChips(P+'.when.sells',r.when?.sells,L2(c.geos),ro)}
+ </fieldset>`;
+ if(r.kind==='margin'){
+  h+=`<fieldset><legend>Target margin</legend><div class="grid2"><div><label class="f">Margin zone</label>${fS(P+'.zone',r.zone,[['','Whole offering (no zone)'],...L2(c.zones)],{ro,al:'Zone'})}</div><div><label class="f">Compliant if margin</label><div class="row">${fS(P+'.op',r.op,[['>=','≥'],['>','>']],{ro,al:'Comparator'})}${fI(P+'.target',r.target,{ro,num:1,al:'Target %'})}</div></div></div>
+  <label class="f">Revenue band <span>(TCV; leave empty for any value)</span></label><div class="row">${fI(P+'.band.min',r.band?.min,{ro,num:1,ph:'From',al:'Band from'})}${fI(P+'.band.max',r.band?.max,{ro,num:1,ph:'Up to',al:'Band to'})}${fS(P+'.band.cur',r.band?.cur||'USD',[['USD','USD'],['EUR','EUR'],['BRL','BRL']],{ro,al:'Band currency'})}</div>
+  <div class="row" style="margin-top:6px"><label class="cb"><input type="checkbox" data-p="${P}.band.minExcl" data-cb="1" ${r.band?.minExcl?'checked':''} ${ro?'disabled':''}> Lower bound exclusive</label><label class="cb"><input type="checkbox" data-p="${P}.band.maxIncl" data-cb="1" ${r.band?.maxIncl?'checked':''} ${ro?'disabled':''}> Upper bound inclusive</label></div>
+  <p class="hint">Margins are compared unrounded, exactly as entered.</p></fieldset><fieldset><legend>If below target</legend>${laneSel()}</fieldset>`;
+ }
+ if(r.kind==='trigger'||r.kind==='level'){
+  h+=`<fieldset><legend>Conditions</legend><label class="f">Combine with</label>${fS(P+'.logic',r.logic||'all',[['all','ALL conditions (AND)'],['any','ANY condition (OR)']],{ro,al:'Logic'})}<div style="height:10px"></div>
+  ${(r.conds||[]).map((cd,j)=>condEd(P+'.conds.'+j,cd,ro)).join('')||'<p class="hint">No condition: applies to every matching deal.</p>'}${ro?'':`<button class="ghost" data-act="addCond" data-p="${P}.conds">Add condition</button>`}
+  <p class="hint">Revenue basis = the field chosen (TCV, net revenue or annual revenue). Thresholds can be set per currency; the FX table is used only when the deal currency has none.</p></fieldset>`;
+  h+=r.kind==='level'?`<fieldset><legend>Then</legend><label class="f">Salesforce delivery level</label>${fS(P+'.level',r.level,c.levels.map(l=>[l.id,l.id+' — '+l.label]),{ro,al:'Level'})}</fieldset>`:`<fieldset><legend>Then — additional approval</legend>${laneSel()}</fieldset>`;
+ }
+ if(r.kind==='confirm')h+=`<fieldset><legend>Question</legend>${fI(P+'.question',r.question,{ro,al:'Question'})}<label class="f">Who to ask</label>${fS(P+'.role',r.role,L2(c.roles),{ro,al:'Role'})}</fieldset>`;
+ if(r.kind!=='level'&&r.kind!=='confirm')h+=`<label class="f">Action asked from the approver</label>${fI(P+'.action',r.action,{ro,al:'Action'})}`;
+ h+=`<div class="grid2"><div><label class="f">Source / evidence</label>${fI(P+'.source',r.source,{ro,al:'Source'})}</div><div><label class="f">Effective date</label>${fI(P+'.date',r.date,{ro,type:'date',al:'Date'})}</div></div>
+ <div class="acts">${ro?`<button class="btn" data-act="suggest" data-v="${esc(r.id)}">Suggest a correction</button>`:`<button class="ghost" data-act="dupRule" data-i="${i}">Duplicate</button><button class="ghost" data-act="delRule" data-i="${i}" style="color:var(--red)">Delete</button>`}</div>`;
+ return h;
+}
+function condEd(p,cd,ro){
+ const f=F[cd.field]||{t:'num'};
+ const ops=f.t==='bool'?[['=','=']]:f.t==='enum'?[['=','='],['!=','≠'],['in','is one of']]:[['>','>'],['>=','≥'],['<','<'],['<=','≤'],['=','='],['!=','≠']];
+ let val;
+ if(f.t==='bool')val=fS(p+'.value',String(cd.value===true||cd.value==='true'),[['true','Yes'],['false','No']],{ro,bool:1,al:'Value'});
+ else if(f.t==='enum')val=cd.op==='in'?fChips(p+'.value',Array.isArray(cd.value)?cd.value:[],f.opts,ro):fS(p+'.value',cd.value,f.opts,{ro,al:'Value'});
+ else if(f.t==='money'){const others=['USD','EUR','BRL'].filter(x=>x!==(cd.cur||'USD'));
+  val=`<div class="row">${fI(p+'.value',cd.value,{ro,num:1,al:'Threshold'})}${fS(p+'.cur',cd.cur||'USD',[['USD','USD'],['EUR','EUR'],['BRL','BRL']],{ro,al:'Currency'})}</div><div class="row" style="margin-top:6px">${others.map(k=>fI(p+'.alt.'+k,cd.alt?.[k],{ro,num:1,ph:k+' threshold (optional)',al:k+' threshold'})).join('')}</div>`}
+ else val=fI(p+'.value',cd.value,{ro,num:1,al:'Value'});
+ return `<div class="cond">${fS(p+'.field',cd.field,Object.entries(F).map(([k,v])=>[k,v.label]),{ro,al:'Field'})}${fS(p+'.op',cd.op,ops,{ro,al:'Comparator'})}<div>${val}</div>${ro?'':`<button class="x" data-act="rmCond" data-p="${p}" aria-label="Remove condition">✕</button>`}</div>`;
+}
+function treeH(c,R){
+ const groups=[['Delivery escalation — Salesforce Studio','level'],['Margin targets','margin'],['Additional approvals','trigger'],['To confirm','confirm']];
+ const st=id=>{const xs=(R.byRule[id]||[]).map(x=>x.state);for(const s of['trig','unk','clear','prec','ign'])if(xs.includes(s))return s;return 'na'};
+ const sc={trig:'s-trig',clear:'s-clear',unk:'s-unk',na:'s-na',prec:'s-ign',ign:'s-ign'};
+ const node=r=>{const s=st(r.id);return `<div class="node ${sc[s]}"><div class="nm">${esc(r.name)} <span class="st st-${r.status}">${STL[r.status]}</span></div><div class="cnd">If ${esc(whenTxt(r,c))}: ${esc(ruleIf(r,c))}</div><div class="cnd">Then ${esc(ruleThen(r,c))}</div>
+  <div class="br">${s==='na'?'<span class="on">Not applicable</span>':s==='prec'||s==='ign'?'<span class="on">Historical — never decides</span>':`<span class="${s==='trig'?'on':''}">${r.kind==='margin'?'Below target':'Yes'}</span><span class="${s==='clear'?'on':''}">${r.kind==='margin'?'Compliant':'No'}</span><span class="${s==='unk'?'on':''}">Not evaluated</span>`}</div><div class="hint">Source: ${esc(r.source||'none')}${r.date?' · '+esc(r.date):''}</div></div>`};
+ return `<div class="tree"><div class="tg"><b>Every deal</b><div class="node s-clear"><div class="nm">Two standard sign-offs</div><div class="cnd">A · Salesforce Studio delivery ‖ B · Account AI Studio business — always required</div></div></div>${groups.map(([t,k])=>{const rs=c.rules.filter(r=>r.kind===k);return rs.length?`<div class="tg"><b>${t}${k==='level'&&R.levelDone?' — reached: '+esc(R.level.id+' '+R.level.label):''}</b>${rs.map(node).join('')}</div>`:''}).join('')}</div>`}
+function histH(){
+ const rows=history.map(h=>`<tr><td><b>v${esc(h.n)}</b></td><td>${esc(new Date(h.at).toLocaleString())}</td><td>${esc(h.confirmedBy||'—')}</td><td>${esc(h.note||'')}</td><td>${canW()?`<button class="ghost" data-act="restore" data-v="${esc(h.n)}">Restore as draft</button>`:''}</td></tr>`).join('');
+ return `<h2>Versions & rollback</h2><p class="sub">Each publication is a numbered version. Restoring copies it into the draft; it goes live when published again.</p><p><b>Live:</b> ${esc(cfgName())}${liveMeta.confirmedBy?' · confirmed by '+esc(liveMeta.confirmedBy):''}</p>
+ ${rows?`<div class="tbl" style="margin-top:12px"><table class="res"><thead><tr><th>Version</th><th>Published</th><th>Confirmed by</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="hint">No version published yet — the built-in demo rules are live.</p>'}
+ ${canW()?'<button class="ghost" data-act="restoreDemo" style="margin-top:12px">Load built-in demo rules into the draft</button>':''}`}
+function suggH(){return `<h2>Suggestions</h2><p class="sub">From “Suggest a correction” and “This route is wrong”.</p>${suggestions.length?suggestions.map(s=>`<div class="step"><b>${esc(s.ref||'general')}</b> <span class="hint">${esc(s.who||'Someone')} · ${esc(new Date(s.at).toLocaleString())}</span><p style="white-space:pre-wrap;margin-top:6px">${esc(s.text)}</p>${s.ctx?`<p class="hint">${esc(s.ctx)}</p>`:''}<div class="acts"><button class="ghost" data-act="resolve" data-v="${esc(s.id)}">Resolve</button></div></div>`).join(''):'<p class="hint">No suggestion yet.</p>'}`}
+function adminInput(t,structural){
+ const p=t.dataset.p;if(!p||!canW())return;ensureDraft();
+ let v=t.dataset.cb?t.checked:t.value;if(t.dataset.num)v=v===''?'':+v;if(t.dataset.bool)v=v==='true';
+ setP(draft,p,v);
+ if(/\.field$/.test(p)){const cd=getP(draft,p.replace(/\.field$/,''));const f=F[v];cd.op=f.t==='bool'?'=':f.t==='enum'?'in':'>';cd.value=f.t==='bool'?true:f.t==='enum'?[]:0;if(f.t==='money'){cd.cur='USD';cd.alt={}}else{delete cd.cur;delete cd.alt}}
+ if(/conds\.\d+\.op$/.test(p)){const cd=getP(draft,p.replace(/\.op$/,''));const f=F[cd.field];if(f&&f.t==='enum')cd.value=v==='in'?(Array.isArray(cd.value)?cd.value:[cd.value].filter(Boolean)):(Array.isArray(cd.value)?cd.value[0]||f.opts[0][0]:cd.value)}
+ draftDirty=true;if(structural)rerenderAdmin();else updAbar();
+}
+function updAbar(){const a=document.querySelector('.abar');if(a)a.innerHTML=abarH();const n=document.querySelector('.anav');if(n){const st=n.scrollTop;n.outerHTML=navH();const m=document.querySelector('.anav');if(m)m.scrollTop=st}}
+function rerenderAdmin(){const a=document.activeElement,aid=a&&a.id;let ss=null;try{ss=a.selectionStart}catch{}const sy=scrollY;renderAdmin();scrollTo(0,sy);if(aid&&$(aid)){$(aid).focus();try{if(ss!=null)$(aid).setSelectionRange(ss,ss)}catch{}}}
+
+/* ================= PERSISTENCE ================= */
+function parseCfg(json){try{const o=JSON.parse(json);if(o&&Array.isArray(o.rules)&&Array.isArray(o.levels)){o.scenarios=o.scenarios||clone(DEMO.scenarios);o.rules=o.rules.filter(r=>!/pipods/i.test(r.id));o.products=o.products||clone(DEMO.products);o.contacts=(o.contacts||[]).filter(x=>!/example\.com/i.test(x.email||''));o.countries=o.countries||clone(DEMO.countries);o.models=o.models.filter(m=>m.id!=='pipods');return o}}catch{}return null}
+async function saveDraft(){if(!draft)return;if(!db){draftDirty=false;toast('Draft kept in this tab');rerenderAdmin();return}
+ try{await db.doc('config/draft').set({json:JSON.stringify(draft),base:liveMeta.n,at:Date.now()});draftDirty=false;toast('Draft saved');rerenderAdmin()}catch(e){toast('Could not save: '+(e&&e.message||e))}}
+async function doPublish(by,note){
+ const n=(liveMeta.n||0)+1,cfg=clone(draft),rec={json:JSON.stringify(cfg),n,at:Date.now(),confirmedBy:by,note};
+ if(db){try{await db.doc('history/v'+n).set(rec);await db.doc('config/live').set(rec);try{await db.doc('config/draft').delete()}catch{}}catch(e){toast('Publish failed: '+(e&&e.message||e));return}}else history.unshift(rec);
+ live=cfg;liveMeta={n,at:rec.at,confirmedBy:by,note};draft=null;draftDirty=false;preview=false;if(db)loadHistory();closeModal();toast(`Rules v${n} published`);render()}
+async function loadHistory(){if(!db)return;try{const s=await db.collection('history').orderBy('n','desc').limit(30).get();history=s.docs.map(d=>d.data());if(view==='admin'&&adm.sec==='history')rerenderAdmin()}catch{}}
+async function sendSuggestion(text,ref,ctx){const rec={text,ref,ctx,at:Date.now(),by:myId||''};
+ if(!db){suggestions.unshift({...rec,id:rid(),who:'You (local)'});toast('Suggestion recorded locally');closeModal();return}
+ try{await db.doc('suggestions/'+rid()+Date.now().toString(36)).set(rec);toast('Suggestion sent to the rule administrators');closeModal()}catch(e){toast('Could not send: '+(e&&e.message||e))}}
+async function nameSugg(){if(!user||!suggestions.length)return;try{const ps=await user.profiles([...new Set(suggestions.map(s=>s.by).filter(Boolean))]);suggestions.forEach(s=>{s.who=(ps[s.by]&&ps[s.by].name)||'Someone'})}catch{}if(view==='admin')rerenderAdmin()}
+async function initCaps(){
+ if(!window.claude||!window.claude.use)return;
+ try{user=await window.claude.use('user');if(user){isAdmin=!!(await user.canEdit());try{myId=await user.id()}catch{}}}catch{}
+ try{db=await window.claude.use('db')}catch{}
+ if(db){const tm=setTimeout(()=>toast('Rules are slow to load — showing the built-in demo rules'),10000);
+  try{db.doc('config/live').onSnapshot(s=>{clearTimeout(tm);if(s.exists){const d=s.data();const cfg=parseCfg(d.json);if(cfg){live=cfg;liveMeta={n:d.n,at:d.at,confirmedBy:d.confirmedBy,note:d.note}}}if(view==='route')refresh();else if(!draft)rerenderAdmin();updBadge()},()=>clearTimeout(tm))}catch{clearTimeout(tm)}
+  if(isAdmin){try{const s=await db.doc('config/draft').get();if(s.exists&&!draft){const cfg=parseCfg(s.data().json);if(cfg){draft=cfg;draftDirty=false}}}catch{}
+   try{db.collection('suggestions').orderBy('at','desc').limit(50).onSnapshot(s=>{suggestions=s.docs.map(d=>({id:d.id,...d.data()}));nameSugg();if(view==='admin')rerenderAdmin()})}catch{}
+   loadHistory()}}
+ try{mcp=await window.claude.use('mcp')}catch{}
+ render();
+}
+function updBadge(){const c=C();const demo=liveMeta.builtIn||c.rules.some(r=>r.status==='demo')||false;const b=$('badge');b.hidden=!demo;b.textContent=preview?'Draft rules':'Demo rules'}
+
+/* ================= UI PLUMBING ================= */
+function refresh(){const R=evaluate(C());lastR=R;renderForm(R);renderResults()}
+function calculate(){tried=true;const R=evaluate(C());calc=JSON.stringify(deal);calcR=R;lastR=R;renderForm(R);renderResults();
+ const go=()=>{const r=$('res');if(r&&(innerWidth<1000||r.getBoundingClientRect().top<0||r.getBoundingClientRect().top>innerHeight*.6))r.scrollIntoView({behavior:'smooth',block:'start'})};go()}
+const FIELD=k=>{const p=k.split(':');const m={model:'d-model',products:'d-products',geos:'d-geos',studio:'d-studio',sell:'d-sell',client:'d-client',atypical:'d-atypical',globalComplex:'d-globalComplex',apacCountry:'d-country'};
+ if(m[p[0]])return m[p[0]];if(p[0]==='amount')return 'o'+p[1]+'-amount';if(p[0]==='model'&&p[1])return 'o'+p[1]+'-model';
+ if(p[0]==='margin')return 'o'+p[1]+'-m-'+p[2];if(p[0]==='blend')return 'o'+p[1]+'-bo';
+ const f={net:'netRevenue',annual:'annualRevenue',disc:'discount',fund:'funding'}[p[0]];if(f)return 'o'+p[1]+'-f-'+f;
+ if(p[0]==='f')return 'o'+p[2]+'-f-'+p[1];if(p[0]==='rule')return 'd-model';return null};
+function goField(k){let id=FIELD(k),e=id&&$(id);if(!e&&id&&id.includes('-m-')){e=document.querySelector('[id^="'+id.split('-m-')[0]+'-m-"]')}
+ if(!e)return;e.scrollIntoView({behavior:'smooth',block:'center'});const f=e.matches('input,select')?e:e.querySelector('button,input,select');setTimeout(()=>f&&f.focus({preventScroll:true}),250)}
+function render(){
+ $('navbtn').textContent=view==='route'?'Admin':'Back to Find my route';$('hero').hidden=view!=='route';updBadge();
+ if(view==='route'){$('main').innerHTML='<div class="route"><aside class="form" id="form" aria-label="Find my route"></aside><section id="res" aria-label="Your route"></section></div>';refresh()}
+ else{$('jump').hidden=true;renderAdmin()}
+}
+function modal(h){$('md').innerHTML=h;$('ov').hidden=false;const f=$('md').querySelector('input,textarea,button');f&&f.focus()}
+function closeModal(){$('ov').hidden=true;$('md').innerHTML=''}
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+function suggestModal(ref){const ctx=ref==='route'?`Route: ${JSON.stringify({model:deal.model,geos:deal.geos,studio:deal.studio,sell:deal.sell})} · ${cfgName()}`:'';
+ modal(`<h2>${ref==='route'?'This route is wrong':'Suggest a correction'}</h2><p class="hint">${ref==='route'?'Say what the route should be and why.':'Reference: '+esc(ref)}. Your name is attached.</p><label class="f" for="sg">What should change, and what is the source?</label><textarea id="sg"></textarea>
+ <div class="acts"><button class="btn" data-act="sendSugg" data-v="${esc(ref)}">Send</button><button class="ghost" data-act="close">Cancel</button></div>`);$('md').dataset.ctx=ctx}
+function publishModal(){const d=draft,un=d.rules.filter(r=>!authRule(r)).length;
+ modal(`<h2>Publish rules v${(liveMeta.n||0)+1}</h2><p class="hint">Activates this configuration for every user. ${un} of ${d.rules.length} rules are not authoritative (Demo, Provisional, Historical, or Confirmed without source/date) and will keep the route “pending confirmation”.</p>
+ <label class="f" for="pb-by">Confirmed by (policy owner)</label><input id="pb-by" type="text"><label class="f" for="pb-note">What changed</label><textarea id="pb-note" style="min-height:90px"></textarea>
+ <label class="cb"><input type="checkbox" id="pb-ok"> Rules marked Confirmed were validated by their policy owner.</label><div class="acts"><button class="btn" data-act="doPublish">Publish</button><button class="ghost" data-act="close">Cancel</button></div>`)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ switch(a){
+  case 'toggleView':view=view==='route'?'admin':'route';preview=false;render();scrollTo(0,0);break;
+  case 'reset':deal=blankDeal();testing='';calc=null;calcR=null;tried=false;done.clear();refresh();break;
+  case 'getRoute':calculate();break;
+  case 'goField':goField(v);break;
+  case 'ck2':{if(done.has(v))done.delete(v);else done.add(v);const y=scrollY;renderResults();scrollTo(0,y);break}
+  case 'ck':{if(done.has(v))done.delete(v);else done.add(v);b.closest('.ck')&&b.closest('.ck').classList.toggle('done',done.has(v));break}
+  case 'jump':$('res')&&$('res').scrollIntoView({behavior:'smooth',block:'start'});break;
+  case 'model':{const was=deal.model;deal.model=v;
+   if(v==='hybrid'){if(was!=='hybrid'){const f=deal.offerings[0];f.model=was&&was!=='notsure'?was:'';deal.offerings=[f,{model:'',amount:'',cur:f.cur,margin:{},blendedOnly:false,f:{}}]}}
+   else{deal.offerings=[deal.offerings[0]];deal.offerings[0].model=v}changed();break}
+  case 'prod':{const a=deal.products||[];deal.products=a.includes(v)?a.filter(x=>x!==v):[...a,v];changed();break}
+  case 'geo':deal.geos=deal.geos.includes(v)?deal.geos.filter(x=>x!==v):[...deal.geos,v];changed();break;
+  case 'addOff':if(deal.offerings.length<3)deal.offerings.push({model:'',amount:'',cur:deal.offerings[0].cur,margin:{},blendedOnly:false,f:{}});changed();break;
+  case 'rmOff':deal.offerings.splice(+b.dataset.i,1);changed();break;
+  case 'slack':copy(slackTxt());break;
+  case 'mail':openMail(v);break;
+  case 'copymail':copy(`To: ${$('m-to').value}\nSubject: ${$('m-sub').value}\n\n${$('m-body').value}`);break;
+  case 'gmail':(async()=>{const st=$('m-st');st.textContent='Creating the draft in your Gmail…';
+   try{const to=$('m-to').value.split(/[,;]\s*/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+$/.test(x));const g=await mcp.server('Gmail');const p=await g.create_draft({to,subject:$('m-sub').value,body:$('m-body').value});
+    st.textContent='Draft created in Gmail — review it there before sending.';if(p&&typeof p.viewUrl==='string'&&/^https:\/\//.test(p.viewUrl))st.innerHTML='Draft created in Gmail — <a href="'+esc(p.viewUrl)+'" target="_blank" rel="noopener">open it</a> and review before sending.'}
+   catch(err){st.textContent='Gmail draft not available ('+(err&&(err.code||err.message)||'error')+'). Use Copy instead.'}})();break;
+  case 'close':closeModal();break;
+  case 'suggest':suggestModal(v||'general');break;
+  case 'sendSugg':{const t=$('sg').value.trim();if(!t){toast('Write the correction first');break}sendSuggestion(t,v,$('md').dataset.ctx||'');break}
+  case 'endPreview':preview=false;view='admin';render();break;
+  case 'asel':adm={sec:b.dataset.sec,id:b.dataset.id||null};rerenderAdmin();scrollTo(0,0);break;
+  case 'runScen':{const sc=AD().scenarios[+b.dataset.i];if(!sc)break;deal=clone(sc.deal);deal.offerings.forEach(o=>{o.f=o.f||{};o.margin=o.margin||{}});testing=sc.name;preview=!!draft;view='route';render();scrollTo(0,0);break}
+  case 'saveScen':{ensureDraft();draft.scenarios=draft.scenarios||[];draft.scenarios.push({id:'s'+rid(),name:'New scenario '+(draft.scenarios.length+1),deal:clone(deal)});draftDirty=true;rerenderAdmin();break}
+  case 'tog':{if(!canW())break;ensureDraft();const arr=getP(draft,b.dataset.p)||[];setP(draft,b.dataset.p,arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]);draftDirty=true;rerenderAdmin();break}
+  case 'addCond':{ensureDraft();const arr=getP(draft,b.dataset.p)||[];arr.push({field:'amount',op:'>=',value:0,cur:'USD',alt:{}});setP(draft,b.dataset.p,arr);draftDirty=true;rerenderAdmin();break}
+  case 'rmCond':{ensureDraft();const p=b.dataset.p.split('.');const j=+p.pop();getP(draft,p.join('.')).splice(j,1);draftDirty=true;rerenderAdmin();break}
+  case 'addRow':{ensureDraft();const arr=getP(draft,b.dataset.p);const tpl={contacts:{id:'c'+rid(),role:'presales',name:'',person:'to_verify',region:'',studio:'',mandate:'none',limit:'',limitCur:'USD',mandateStatus:'to_confirm',email:'',source:'',verified:''},fx:{cur:'',rate:'',date:todayStr(),source:'',status:'confirmed'},zoneMap:{sell:'*',geo:'nm',zone:'onshore'},usualCombos:{a:'eu',b:'apac'},studios:{id:'s'+rid(),label:'New category',group:'ai'},countries:{id:'k'+rid(),label:'New country'},geos:{id:'g'+rid(),label:'New region'},products:{id:'p'+rid(),label:'New product',sub:''},roles:{id:'role_'+rid(),label:'New role',lane:'sf',resp:'review'},templates:{model:'tm',label:'',url:'',verified:'no',owner:'pricing'},roles:{id:'role_'+rid(),label:'New role',lane:'ai'},zones:{id:'z'+rid(),label:'New zone'}}[b.dataset.p]||{};arr.push(tpl);draftDirty=true;rerenderAdmin();break}
+  case 'rmRow':{ensureDraft();getP(draft,b.dataset.p).splice(+b.dataset.i,1);draftDirty=true;rerenderAdmin();break}
+  case 'addRule':{ensureDraft();const id=v+'_'+rid();const base={id,kind:v,name:'New '+KIND[v].toLowerCase(),status:'demo',when:{},source:'',date:''};
+   Object.assign(base,v==='margin'?{zone:'',op:'>=',target:40,band:{min:'',max:'',cur:'USD'},lane:'ai',category:'Finance',role:'ai_finance',action:''}:v==='trigger'?{logic:'all',conds:[],lane:'ai',category:'Finance',role:'ai_finance',action:''}:v==='level'?{logic:'all',conds:[],level:'L2'}:{question:'Confirm the applicable rule',role:'pricing'});
+   draft.rules.push(base);draftDirty=true;adm={sec:'rule',id};rerenderAdmin();break}
+  case 'dupRule':{ensureDraft();const r=clone(draft.rules[+b.dataset.i]);r.id=r.kind+'_'+rid();r.name+=' (copy)';draft.rules.splice(+b.dataset.i+1,0,r);draftDirty=true;adm={sec:'rule',id:r.id};rerenderAdmin();break}
+  case 'delRule':{const r=AD().rules[+b.dataset.i];modal(`<h2>Delete “${esc(r.name)}”?</h2><p class="hint">Removed from the draft only; live rules and versions keep it.</p><div class="acts"><button class="btn dk" data-act="delOk" data-i="${b.dataset.i}">Delete from draft</button><button class="ghost" data-act="close">Cancel</button></div>`);break}
+  case 'delOk':ensureDraft();draft.rules.splice(+b.dataset.i,1);draftDirty=true;closeModal();adm={sec:'rule',id:draft.rules[0]?.id};rerenderAdmin();break;
+  case 'saveDraft':saveDraft();break;
+  case 'testDraft':if(draft){preview=true;view='route';render();scrollTo(0,0)}break;
+  case 'publish':if(draft)publishModal();break;
+  case 'doPublish':{const by=$('pb-by').value.trim();if(!by){toast('Name the policy owner who confirmed');break}if(!$('pb-ok').checked){toast('Tick the confirmation first');break}doPublish(by,$('pb-note').value.trim());break}
+  case 'discard':modal(`<h2>Discard the draft?</h2><p class="hint">Unpublished changes are lost.</p><div class="acts"><button class="btn dk" data-act="discardOk">Discard</button><button class="ghost" data-act="close">Cancel</button></div>`);break;
+  case 'discardOk':draft=null;draftDirty=false;preview=false;if(db)db.doc('config/draft').delete().catch(()=>{});closeModal();rerenderAdmin();break;
+  case 'restore':{const h=history.find(x=>String(x.n)===v);const cfg=h&&parseCfg(h.json);if(cfg){draft=cfg;draftDirty=true;toast(`v${v} copied into the draft`);rerenderAdmin()}break}
+  case 'restoreDemo':draft=clone(DEMO);draftDirty=true;toast('Demo rules copied into the draft');rerenderAdmin();break;
+  case 'resolve':if(db)db.doc('suggestions/'+v).delete().catch(()=>toast('Could not resolve'));else{suggestions=suggestions.filter(s=>s.id!==v);rerenderAdmin()}break;
+ }
+});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeModal()});
+$('main').addEventListener('input',e=>{const t=e.target;if(t.dataset.k&&t.tagName!=='SELECT'&&t.type!=='checkbox'){setDeal(t.dataset.k,t);changedSoft();return}if(t.dataset.p&&t.tagName!=='SELECT'&&t.type!=='checkbox')adminInput(t,false)});
+$('main').addEventListener('change',e=>{const t=e.target;if(t.dataset.k&&(t.tagName==='SELECT'||t.type==='checkbox')){setDeal(t.dataset.k,t);changed();return}if(t.dataset.p&&(t.tagName==='SELECT'||t.type==='checkbox'))adminInput(t,true)});
+/* typing: update results and the gap line under the field without rebuilding the form unless its structure changed */
+function changedSoft(){const R=evaluate(C());if(formKey(R)!==lastKey){renderForm(R)}else{const a=document.activeElement;const m=a&&a.id&&a.id.match(/^o(\d+)-m-(.+)$/);if(m){const c=C(),o=deal.offerings[+m[1]],ms=marginSet(o,c),z=m[2];const rs=z==='_'?(ms.perZone?[]:ms.rules):ms.rules.filter(r=>r.zone===z);
+  let g=a.closest('.mrow');g=g?g.nextElementSibling:null;const n=num(a.value);const html=n==null||!rs.length?'':rs.map(r=>{const ok=OPS[r.op||'>='](n,+r.target);return `<div class="gapl ${ok?'ok':'bad'}">${ok?'At or above':'Below'} target · ${fmtPts(n-+r.target)}</div>`}).join('');
+  if(g&&g.classList.contains('gapl'))g.outerHTML=html||'<span></span>';else if(a.closest('.mrow')&&html)a.closest('.mrow').insertAdjacentHTML('afterend',html)}}
+lastR=R;renderResults();const h=document.querySelector('.ctah'),gb=$('getroute');if(gb){const stale=!!calc&&JSON.stringify(deal)!==calc;gb.textContent=stale?'Update my approval route':'Get my approval route';if(h)h.textContent=tried&&R.info.length?`${R.info.length} answer${R.info.length>1?'s':''} still missing — highlighted above.`:stale?'Your inputs changed: the route shown is outdated.':'Checks your answers and shows your exact next steps.'}}
+
+/* test hook (read-only helpers for automated checks) */
+window.__nav={load:d=>{deal=Object.assign(blankDeal(),clone(d));calc=null;calcR=null;tried=false;refresh();return lastR},calc:()=>{calculate();return calcR},state:()=>({calc:!!calc,stale:!!calc&&JSON.stringify(deal)!==calc,status:calcR&&calcR.status}),setConfig:c=>{live=clone(c);refresh()},demo:()=>clone(DEMO),R:()=>lastR};
+
+/* ================= BOOT ================= */
+function start(d){
+ if(d&&d.deal&&d.deal.offerings&&d.v===3){deal=d.deal;view=d.view||'route';if(d.adm)adm=d.adm;if(d.calc){calc=d.calc;tried=true;const cur=deal;deal=JSON.parse(calc);calcR=evaluate(C());deal=cur}}
+ render();
+ window.claude?.hot?.snapshot?.(()=>({v:3,deal,view,adm,calc}));
+ initCaps();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
