@@ -1,4 +1,4 @@
-# Deal Approval Navigator — public demo (V4)
+# Deal Approval Navigator — public demo (V4.1)
 
 Advisory routing prototype for Salesforce Studio deals. It shows who to contact first, the two parallel sign-off lanes (Salesforce Studio delivery and the account's AI Studio business), any additional or possible approvals, the P&L to use, and what is still to confirm.
 
@@ -19,6 +19,9 @@ They cover:
 - the extra regression cases (invalid numbers, mixed currencies, hybrid deal total, mandates, ambiguity, observed rules);
 - 24 end-to-end UI checks, including 1366×768, 390×844, 320×568 and 768 widths, and touch targets of at least 44 px.
 
+Form stability check (DOM identity, focus and scroll, on Chrome desktop and in iPhone emulation): `node tests/dom-stability.js index.html`
+
 Results:
-- `tests/results-after.txt` (V4);
+- `tests/results-after.txt` (V4.1);
+- `tests/results-dom-stability.txt`;
 - `tests/results-before-v3.2.txt` (previous version).

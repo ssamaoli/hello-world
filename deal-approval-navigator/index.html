@@ -112,7 +112,9 @@ input:hover,select:hover,textarea:hover{border-color:#9EA3AA}
 .vtag i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
 .v-std .vtag i,.v-add .vtag i{background:var(--ink)}.v-add .vtag i{background:var(--amb)}.v-confirm .vtag i{background:var(--gov)}.v-info .vtag i{background:var(--amb)}
 .verdict h2{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.015em;margin-top:var(--s2)}
-.verdict .vs{color:var(--ink-2);margin-top:var(--s1)}
+.verdict .vs{color:var(--ink-2);margin-top:var(--s2);font-size:16px;display:grid;gap:var(--s1)}
+.vind{margin:var(--s3) 0 0;padding:var(--s2) var(--s3) var(--s2) 30px;background:var(--gov-bg);border-radius:var(--r-field);color:var(--gov);font-size:14px;font-weight:600}
+.vind li{margin:2px 0}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:var(--s4);border:1px solid var(--line);border-radius:var(--r-card)}
 .kpi{padding:var(--s3) var(--s4);border-left:1px solid var(--line)}.kpi:first-child{border-left:0}
 .kpi span{display:block;font-size:var(--fs-badge);font-weight:600;color:var(--mute)}
@@ -686,69 +688,106 @@ const PICON={
 const picon=id=>PICON[id]||PICON.other;
 const gapTxt=(v,rs)=>{const n=num(v);if(n==null||!rs.length)return{t:'',cls:''};const r=rs.reduce((a,b)=>+b.target>+a.target?b:a);const ok=OPS[r.op||'>='](n,+r.target);return{t:fmtPts(n-+r.target),cls:ok?'ok':'bad'}};
 function coreDone(){const o=deal.offerings[0];return [!!deal.model,(deal.products||[]).length>0,deal.geos.length>0,offs().every(x=>num(x.amount)!=null),!!deal.studio&&deal.studio!=='__ns',!!deal.sell].filter(Boolean).length}
-function renderForm(R){
- const c=C(),el=$('form');if(!el)return;
- const a=document.activeElement,aid=a&&a.id;let ss=null;try{ss=a.selectionStart}catch{}
- const hyb=deal.model==='hybrid',need=k=>tried&&R.info.some(x=>x.key===k||x.key.startsWith(k+':'))?' need':'';
- const nd=k=>need(k).trim();
- const cur=(i,v)=>`<select id="o${i}-cur" data-k="o.${i}.cur" aria-label="Currency${hyb?' — Offering '+(i+1):''}">${CURS.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
- const val=offs().map((o,i)=>`<div class="off">${hyb?`<div class="row" style="justify-content:space-between;margin-top:${i?16:0}px"><b style="font-size:14px">Offering ${i+1}</b>${deal.offerings.length>1?`<button class="link" data-act="rmOff" data-i="${i}">Remove</button>`:''}</div>
-   <select id="o${i}-model" class="${nd('model:'+i)}" data-k="o.${i}.model" aria-label="Offering ${i+1} model" style="margin:8px 0"><option value="">Model…</option>${c.models.filter(m=>m.id!=='hybrid').map(m=>`<option value="${esc(m.id)}" ${o.model===m.id?'selected':''}>${esc(m.label)}</option>`).join('')}</select>`:''}
-   <div class="money"><input id="o${i}-amount" class="${nd('amount:'+i)}" data-k="o.${i}.amount" type="number" inputmode="decimal" min="0" step="any" placeholder="Total contract value" value="${esc(o.amount)}" aria-label="Deal value${hyb?' — Offering '+(i+1):''}">${cur(i,o.cur)}</div>${o.curNote?`<p class="hint w">Currency changed (${esc(o.curNote)}) — re-enter the amounts in ${esc(o.cur)}.</p>`:''}</div>`).join('')+(hyb&&deal.offerings.length<3?`<button class="ghost" data-act="addOff" style="margin-top:12px">Add an offering</button>`:'');
- const mrow=(i,z,label,v,rs,id)=>{const g=gapTxt(v,rs);return `<label class="f" for="${id}">${esc(label)} <span>(%)</span></label><div class="mrow"><input id="${id}" class="${nd('margin:'+i+':'+z)}" data-k="o.${i}.margin.${z}" type="number" step="any" inputmode="decimal" value="${esc(v??'')}" aria-describedby="${id}-t"><span class="tg2" id="${id}-t">Target ${esc(targetLine(rs,c))}</span><span class="gp ${g.cls}" id="${id}-g" aria-live="polite">${g.t||'—'}</span></div>`};
- const econ=(!deal.model||!deal.geos.length)?'<p class="hint">Margin questions appear once the deal type and delivery regions are selected.</p>':offs().map((o,i)=>{
-  if(!o.model)return '';
-  const ms=marginSet(o,c);let h=hyb?`<b style="font-size:14px;display:block;margin-top:16px">Offering ${i+1} · ${esc(lbl(c.models,o.model))}</b>`:'';
-  if(o.model==='notsure')h+='<p class="hint">Choose the commercial model to see its target margin.</p>';
-  else if(!ms.rules.length)h+=`<label class="f" for="o${i}-m-_">Actual P&L margin <span>(%)</span></label><input id="o${i}-m-_" data-k="o.${i}.margin._" type="number" step="any" inputmode="decimal" value="${esc(o.margin._??'')}"><p class="hint w">No target is configured for ${esc(lbl(c.models,o.model))} — a margin exception cannot be ruled out.</p>`;
-  else if(ms.perZone){
-   if(!o.blendedOnly)h+=ms.needed.map(z=>mrow(i,z,lbl(c.zones,z)+' — actual P&L margin',o.margin[z],ms.rules.filter(r=>r.zone===z),`o${i}-m-${z}`)).join('');
-   else h+=`<label class="f" for="o${i}-m-_">Blended P&L margin <span>(%)</span></label><input id="o${i}-m-_" class="${nd('margin:'+i+':_')}" data-k="o.${i}.margin._" type="number" step="any" inputmode="decimal" value="${esc(o.margin._??'')}"><p class="hint w">Targets differ by region (${esc(ms.needed.map(z=>lbl(c.zones,z)+' '+targetLine(ms.rules.filter(r=>r.zone===z),c)).join(', '))}). A blended margin cannot clear them; the strictest target is ${esc(targetLine([ms.rules.filter(r=>r.zone).reduce((a,b)=>+b.target>+a.target?b:a)],c))}.</p>`;
-   h+=`<label class="cb"><input type="checkbox" id="o${i}-bo" data-k="o.${i}.blendedOnly" ${o.blendedOnly?'checked':''}> I only know the blended margin</label>`;
-  }else{const rs=ms.rules;h+=mrow(i,'_','Actual P&L margin'+(rs[0].zone?' — '+lbl(c.zones,rs[0].zone):''),o.margin._??o.margin[rs[0].zone],rs,`o${i}-m-_`)}
-  const af=Object.keys(o.f).filter(k=>F[k]&&F[k].ask&&o.f[k]!==''&&o.f[k]!=null&&[...R.askF].some(x=>x===i+':'+k)||false);
-  [...R.askF].filter(x=>x.startsWith(i+':')).map(x=>x.split(':')[1]).forEach(k=>{if(!af.includes(k))af.push(k)});
-  Object.keys(o.f).forEach(k=>{if(F[k]&&F[k].ask&&o.f[k]!==''&&o.f[k]!=null&&!af.includes(k)&&c.rules.some(r=>r.status!=='historical'&&(r.conds||[]).some(cd=>cd.field===k)&&applies(r.when,o).r!==false))af.push(k)});
-  for(const k of af){const f=F[k];const id=`o${i}-f-${k}`;const ndc=tried&&R.info.some(x=>x.field===k||x.key.startsWith({discount:'disc',netRevenue:'net',annualRevenue:'annual',funding:'fund'}[k]+':'+i))?'need':'';
-   if(f.t==='enum')h+=`<label class="f" for="${id}">${esc(f.label)}</label><select id="${id}" class="${ndc}" data-k="o.${i}.f.${k}"><option value="">Unknown</option>${f.opts.map(([v,l])=>`<option value="${v}" ${o.f[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
-   else h+=`<label class="f" for="${id}">${esc(f.label)} <span>${f.t==='pct'?'(%, 0–100)':'('+esc(o.cur)+(k==='netRevenue'?', net of third-party costs':'')+')'}</span></label><input id="${id}" class="${ndc}" data-k="o.${i}.f.${k}" type="number" step="any" inputmode="decimal" ${f.t==='pct'?'min="0" max="100"':'min="0"'} value="${esc(o.f[k]??'')}">`}
-  return h}).join('');
- const tv=v=>(v===true||v==='yes')?'yes':v==='no'?'no':'';
- const tri3=k=>`<label class="f" for="d-${k}">${esc(F[k].label)}?</label><select id="d-${k}" class="${nd(k)}" data-k="d.${k}">${[['','Unknown'],['no','No'],['yes','Yes']].map(([v,l])=>`<option value="${v}" ${tv(deal[k])===v?'selected':''}>${l}</option>`).join('')}</select>`;
- const showGC=deal.geos.length>1&&(R.askDeal.has('globalComplex')||deal.globalComplex!=='');
- const showAT=R.askDeal.has('atypical')||deal.atypical!=='';
- const ctry=(R.askDeal.has('apacCountry')||deal.country)&&deal.geos.includes('apac')?`<label class="f" for="d-country">APAC delivery country</label><select id="d-country" class="${nd('apacCountry')}" data-k="d.country"><option value="">Select…</option>${(c.countries||[]).map(x=>`<option value="${esc(x.id)}" ${deal.country===x.id?'selected':''}>${esc(x.label)}</option>`).join('')}</select><p class="hint">Asked because a rule depends on the country.</p>`:'';
- const cl=clientAsked(c)?`<label class="f" for="d-client">Client</label><select id="d-client" class="${nd('client')}" data-k="d.client">${[['','Unknown'],['new','New client'],['existing','Existing client']].map(([v,l])=>`<option value="${v}" ${deal.client===v?'selected':''}>${l}</option>`).join('')}</select>`:'';
- const stale=!!calc&&JSON.stringify(deal)!==calc;
- const done=coreDone(),nInfo=R.info.length;
- const opt=g=>c.studios.filter(x=>(x.group||'ai')===g).map(x=>`<option value="${esc(x.id)}" ${deal.studio===x.id?'selected':''}>${esc(x.label)}</option>`).join('');
- el.innerHTML=`
+/* ===== Seller form: stable shell + keyed blocks, updated in place (never re-created while in use) ===== */
+function shellSig(c){return JSON.stringify([c.models.map(m=>m.id+m.label),(c.products||[]).map(p=>p.id+p.label+p.sub),c.studios.map(s=>s.id+s.label+s.group),c.geos.map(g=>g.id+g.label)])}
+function shellHTML(c){
+ const opt=g=>c.studios.filter(x=>(x.group||'ai')===g).map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('');
+ return `
  <section class="fsec" aria-labelledby="fs-deal"><h2 id="fs-deal">Deal</h2>
-  <label class="f" id="l-model">Deal type</label><div id="d-model" class="chips${need('model')}" role="group" aria-labelledby="l-model">${c.models.map(m=>`<button class="chip" data-act="model" data-v="${esc(m.id)}" aria-pressed="${deal.model===m.id}">${esc(m.label)}</button>`).join('')}</div>
-  <label class="f" id="l-prod">Salesforce product <span>· select all that apply</span></label><div id="d-products" class="prods${need('products')}" role="group" aria-labelledby="l-prod">${(c.products||[]).map(p=>`<button class="prod" data-act="prod" data-v="${esc(p.id)}" aria-pressed="${(deal.products||[]).includes(p.id)}">${picon(p.id)}<span>${esc(p.label)}<small>${esc(p.sub||'')}</small></span></button>`).join('')}</div>
-  <label class="f" for="d-studio">Account-owning AI Studio</label><select id="d-studio" class="${nd('studio')}" data-k="d.studio"><option value="">Select…</option><optgroup label="AI Studios">${opt('ai')}</optgroup><optgroup label="Other account ownership">${opt('other')}</optgroup><option value="__ns" ${deal.studio==='__ns'?'selected':''}>Not sure</option></select>
-  <label class="f" for="d-sell">Selling market <span>· the account's commercial geography</span></label><select id="d-sell" class="${nd('sell')}" data-k="d.sell"><option value="">Select…</option>${c.geos.map(g=>`<option value="${esc(g.id)}" ${deal.sell===g.id?'selected':''}>${esc(g.label)}</option>`).join('')}</select>
-  <label class="f" for="d-account">Account name <span>· optional, used in drafts</span></label><input id="d-account" data-k="d.account" type="text" value="${esc(deal.account)}" autocomplete="off">
+  <label class="f" id="l-model">Deal type</label><div id="d-model" class="chips" role="group" aria-labelledby="l-model">${c.models.map(m=>`<button type="button" class="chip" data-act="model" data-v="${esc(m.id)}" aria-pressed="false">${esc(m.label)}</button>`).join('')}</div>
+  <label class="f" id="l-prod">Salesforce product <span>· select all that apply</span></label><div id="d-products" class="prods" role="group" aria-labelledby="l-prod">${(c.products||[]).map(p=>`<button type="button" class="prod" data-act="prod" data-v="${esc(p.id)}" aria-pressed="false">${picon(p.id)}<span>${esc(p.label)}<small>${esc(p.sub||'')}</small></span></button>`).join('')}</div>
+  <label class="f" for="d-studio">Account-owning AI Studio</label><select id="d-studio" data-k="d.studio"><option value="">Select…</option><optgroup label="AI Studios">${opt('ai')}</optgroup><optgroup label="Other account ownership">${opt('other')}</optgroup><option value="__ns">Not sure</option></select>
+  <label class="f" for="d-sell">Selling market <span>· the account's commercial geography</span></label><select id="d-sell" data-k="d.sell"><option value="">Select…</option>${c.geos.map(g=>`<option value="${esc(g.id)}">${esc(g.label)}</option>`).join('')}</select>
+  <label class="f" for="d-account">Account name <span>· optional, used in drafts</span></label><input id="d-account" data-k="d.account" type="text" autocomplete="off">
  </section>
  <section class="fsec" aria-labelledby="fs-del"><h2 id="fs-del">Delivery</h2>
-  <label class="f" id="l-geos">Delivery regions <span>· where the team works</span></label><div id="d-geos" class="chips${need('geos')}" role="group" aria-labelledby="l-geos">${c.geos.map(g=>`<button class="chip" data-act="geo" data-v="${esc(g.id)}" aria-pressed="${deal.geos.includes(g.id)}">${esc(g.label)}</button>`).join('')}</div>
-  ${showGC?tri3('globalComplex'):''}${ctry}
+  <label class="f" id="l-geos">Delivery regions <span>· where the team works</span></label><div id="d-geos" class="chips" role="group" aria-labelledby="l-geos">${c.geos.map(g=>`<button type="button" class="chip" data-act="geo" data-v="${esc(g.id)}" aria-pressed="false">${esc(g.label)}</button>`).join('')}</div>
+  <div id="slot-del"></div>
  </section>
  <section class="fsec" aria-labelledby="fs-eco"><h2 id="fs-eco">Economics</h2>
-  <label class="f">Deal value <span>· total contract value</span></label>${val}
-  ${econ}${cl}${showAT?tri3('atypical'):''}
+  <label class="f">Deal value <span>· total contract value</span></label><div id="slot-val"></div>
+  <button type="button" class="ghost" id="addOff" data-act="addOff" style="margin-top:12px" hidden>Add an offering</button>
+  <div id="slot-econ"></div>
  </section>
- <div class="ctabar"><button class="btn cta" id="getroute" data-act="getRoute">${stale?'Update my route':'Get my route'}</button>
-  <div class="ctam"><span class="prog" aria-label="${done} of 6 required answers"><i><b style="width:${done/6*100}%"></b></i>${done}/6 required</span><span>${tried&&nInfo?`${nInfo} to complete`:stale?'Inputs changed — route outdated':''}</span><button class="link" data-act="reset">Clear</button></div></div>`;
- lastKey=formKey(R);
- if(tried)markErrors(R);
- if(aid&&$(aid)){const e=$(aid);e.focus({preventScroll:true});try{if(ss!=null)e.setSelectionRange(ss,ss)}catch{}}
+ <div class="ctabar"><button type="button" class="btn cta" id="getroute" data-act="getRoute">Get my route</button>
+  <div class="ctam"><span class="prog" id="prog" aria-label="0 of 6 required answers"><i><b style="width:0%"></b></i><span>0/6 required</span></span><span id="ctanote" aria-live="polite"></span><button type="button" class="link" data-act="reset">Clear</button></div></div>`}
+const tv=v=>(v===true||v==='yes')?'yes':v==='no'?'no':'';
+/* contextual blocks: [{k,html}] — k encodes the block's structure, values are synced separately */
+function formBlocks(R,c){
+ const hyb=deal.model==='hybrid',B={del:[],val:[],econ:[]};
+ const tri3=k=>`<div><label class="f" for="d-${k}">${esc(F[k].label)}?</label><select id="d-${k}" data-k="d.${k}">${[['','Unknown'],['no','No'],['yes','Yes']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div>`;
+ if(deal.geos.length>1&&(R.askDeal.has('globalComplex')||deal.globalComplex!==''))B.del.push({k:'gc',html:tri3('globalComplex')});
+ if((R.askDeal.has('apacCountry')||deal.country)&&deal.geos.includes('apac'))B.del.push({k:'ctry',html:`<div><label class="f" for="d-country">APAC delivery country</label><select id="d-country" data-k="d.country"><option value="">Select…</option>${(c.countries||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select><p class="hint">Asked because a rule depends on the country.</p></div>`});
+ offs().forEach((o,i)=>{const many=deal.offerings.length>1;
+  B.val.push({k:`val:${i}:${hyb}:${many}`,html:`<div class="off">${hyb?`<div class="row" style="justify-content:space-between;margin-top:${i?16:0}px"><b style="font-size:14px">Offering ${i+1}</b>${many?`<button type="button" class="link" data-act="rmOff" data-i="${i}" aria-label="Remove offering ${i+1}">Remove</button>`:''}</div>
+   <select id="o${i}-model" data-k="o.${i}.model" aria-label="Offering ${i+1} model" style="margin:8px 0"><option value="">Model…</option>${c.models.filter(m=>m.id!=='hybrid').map(m=>`<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('')}</select>`:''}
+   <div class="money"><input id="o${i}-amount" data-k="o.${i}.amount" type="number" inputmode="decimal" min="0" step="any" placeholder="Total contract value" aria-label="Deal value${hyb?' — Offering '+(i+1):''}"><select id="o${i}-cur" data-k="o.${i}.cur" aria-label="Currency${hyb?' — Offering '+(i+1):''}">${CURS.map(x=>`<option value="${x}">${x}</option>`).join('')}</select></div></div>`});
+  if(o.curNote)B.val.push({k:`cn:${i}:${o.curNote}`,html:`<p class="hint w">Currency changed (${esc(o.curNote)}) — re-enter the amounts in ${esc(o.cur)}.</p>`});
+ });
+ if(!deal.model||!deal.geos.length){B.econ.push({k:'wait',html:'<p class="hint">Margin questions appear once the deal type and delivery regions are selected.</p>'});}
+ else offs().forEach((o,i)=>{if(!o.model)return;const E=B.econ;
+  const ms=marginSet(o,c);
+  const mrow=(z,label,rs)=>{const id=`o${i}-m-${z}`;return{k:`m:${i}:${z}:${rs.map(r=>r.id+r.op+r.target).join(',')}`,html:`<div><label class="f" for="${id}">${esc(label)} <span>(%)</span></label><div class="mrow"><input id="${id}" data-k="o.${i}.margin.${z}" type="number" step="any" inputmode="decimal" aria-describedby="${id}-t ${id}-g"><span class="tg2" id="${id}-t">Target ${esc(targetLine(rs,c))}</span><span class="gp" id="${id}-g" data-rules="${esc(rs.map(r=>r.id).join(','))}" aria-live="polite">—</span></div></div>`}};
+  if(hyb)E.push({k:`eh:${i}:${o.model}`,html:`<b style="font-size:14px;display:block;margin-top:16px">Offering ${i+1} · ${esc(lbl(c.models,o.model))}</b>`});
+  if(o.model==='notsure')E.push({k:`ns:${i}`,html:'<p class="hint">Choose the commercial model to see its target margin.</p>'});
+  else if(!ms.rules.length)E.push({k:`m0:${i}:${o.model}`,html:`<div><label class="f" for="o${i}-m-_">Actual P&L margin <span>(%)</span></label><input id="o${i}-m-_" data-k="o.${i}.margin._" type="number" step="any" inputmode="decimal"><p class="hint w">No target is configured for ${esc(lbl(c.models,o.model))} — a margin exception cannot be ruled out.</p></div>`});
+  else if(ms.perZone){
+   if(!o.blendedOnly)ms.needed.forEach(z=>E.push(mrow(z,lbl(c.zones,z)+' — actual P&L margin',ms.rules.filter(r=>r.zone===z))));
+   else{const h=`Targets differ by region (${ms.needed.map(z=>lbl(c.zones,z)+' '+targetLine(ms.rules.filter(r=>r.zone===z),c)).join(', ')}). A blended margin cannot clear them; the strictest target is ${targetLine([ms.rules.filter(r=>r.zone).reduce((a,b)=>+b.target>+a.target?b:a)],c)}.`;
+    E.push({k:`mb:${i}:${h}`,html:`<div><label class="f" for="o${i}-m-_">Blended P&L margin <span>(%)</span></label><input id="o${i}-m-_" data-k="o.${i}.margin._" type="number" step="any" inputmode="decimal"><p class="hint w">${esc(h)}</p></div>`})}
+   E.push({k:`bo:${i}`,html:`<label class="cb"><input type="checkbox" id="o${i}-bo" data-k="o.${i}.blendedOnly"> I only know the blended margin</label>`});
+  }else{const rs=ms.rules;E.push(mrow('_','Actual P&L margin'+(rs[0].zone?' — '+lbl(c.zones,rs[0].zone):''),rs))}
+  const af=[];[...R.askF].filter(x=>x.startsWith(i+':')).map(x=>x.split(':')[1]).forEach(k=>{if(!af.includes(k))af.push(k)});
+  Object.keys(o.f).forEach(k=>{if(F[k]&&F[k].ask&&o.f[k]!==''&&o.f[k]!=null&&!af.includes(k)&&c.rules.some(r=>r.status!=='historical'&&(r.conds||[]).some(cd=>cd.field===k)&&applies(r.when,o).r!==false))af.push(k)});
+  for(const k of af){const f=F[k];if(!f)continue;const id=`o${i}-f-${k}`;
+   if(f.t==='enum')E.push({k:`f:${i}:${k}`,html:`<div><label class="f" for="${id}">${esc(f.label)}</label><select id="${id}" data-k="o.${i}.f.${k}"><option value="">Unknown</option>${f.opts.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div>`});
+   else E.push({k:`f:${i}:${k}:${o.cur}`,html:`<div><label class="f" for="${id}">${esc(f.label)} <span>${f.t==='pct'?'(%, 0–100)':'('+esc(o.cur)+(k==='netRevenue'?', net of third-party costs':'')+')'}</span></label><input id="${id}" data-k="o.${i}.f.${k}" type="number" step="any" inputmode="decimal" ${f.t==='pct'?'min="0" max="100"':'min="0"'}></div>`})}
+ });
+ if(clientAsked(c))B.econ.unshift({k:'client',html:`<div><label class="f" for="d-client">Client</label><select id="d-client" data-k="d.client">${[['','Unknown'],['new','New client'],['existing','Existing client']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div>`});
+ if(R.askDeal.has('atypical')||deal.atypical!=='')B.econ.push({k:'atyp',html:tri3('atypical')});
+ return B}
+/* keyed reconciliation: keeps existing nodes, inserts new ones, removes obsolete ones */
+function reconcile(box,blocks){if(!box)return;
+ const keep=new Set(blocks.map(b=>b.k));
+ [...box.children].forEach(e=>{if(!keep.has(e.dataset.key))e.remove()}); /* drop obsolete blocks first, so kept nodes never move */
+ const have=new Map([...box.children].map(e=>[e.dataset.key,e]));let prev=null;
+ for(const b of blocks){let e=have.get(b.k);
+  if(e)have.delete(b.k);else{const t=document.createElement('template');t.innerHTML=b.html.trim();e=t.content.firstElementChild;e.dataset.key=b.k}
+  const want=prev?prev.nextElementSibling:box.firstElementChild;if(e!==want)box.insertBefore(e,want);prev=e}
+ have.forEach(e=>e.remove())}
+function dealVal(k){const p=k.split('.');if(p[0]==='d'){const v=deal[p[1]];return p[1]==='atypical'||p[1]==='globalComplex'?tv(v):v??''}
+ const o=deal.offerings[+p[1]];if(!o)return '';if(p.length===3)return o[p[2]]??'';const v=(o[p[2]]||{})[p[3]];return v??''}
+function syncValues(el){
+ el.querySelectorAll('[data-k]').forEach(x=>{const v=dealVal(x.dataset.k);
+  if(x.type==='checkbox'){if(x.checked!==!!v)x.checked=!!v;return}
+  /* values only change here when the deal changed programmatically (reset, currency change): typing already matches */
+  if(String(x.value)!==String(v))x.value=v})}
+const FKEY=k=>FIELD(k);
+function fieldEl(k){let id=FIELD(k),e=id&&$(id);if(!e&&id&&id.includes('-m-'))e=document.querySelector('#form [id^="'+id.split('-m-')[0]+'-m-"]');return e}
+function updateForm(R){const c=C(),el=$('form');if(!el)return;
+ el.querySelectorAll('[data-act=model]').forEach(b=>{const v=String(deal.model===b.dataset.v);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)});
+ el.querySelectorAll('[data-act=prod]').forEach(b=>{const v=String((deal.products||[]).includes(b.dataset.v));if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)});
+ el.querySelectorAll('[data-act=geo]').forEach(b=>{const v=String(deal.geos.includes(b.dataset.v));if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)});
+ const B=formBlocks(R,c);reconcile($('slot-del'),B.del);reconcile($('slot-val'),B.val);reconcile($('slot-econ'),B.econ);
+ const add=$('addOff');const sh=deal.model==='hybrid'&&deal.offerings.length<3;if(add.hidden===sh)add.hidden=!sh;
+ syncValues(el);
+ /* gap next to each margin */
+ el.querySelectorAll('.gp[data-rules]').forEach(g=>{const inp=g.parentElement.querySelector('input');const ids=g.dataset.rules.split(',');const rs=c.rules.filter(r=>ids.includes(r.id));const t=gapTxt(inp.value===''?dealVal(inp.dataset.k):inp.value,rs);const txt=t.t||'—',cls='gp '+t.cls;if(g.textContent!==txt)g.textContent=txt;if(g.className!==cls.trim())g.className=cls.trim()});
+ /* highlights + inline errors, always from the current evaluation (never stale) */
+ const want=new Map();if(tried)R.info.forEach(x=>{const e=fieldEl(x.key);if(e&&!want.has(e))want.set(e,x.text)});
+ el.querySelectorAll('.need').forEach(e=>{if(!want.has(e))e.classList.remove('need')});
+ const hostOf=e=>e.closest('.mrow')||e.closest('.money')||e;
+ const hosts=new Map();want.forEach((t,e)=>{e.classList.add('need');const h=hostOf(e);if(!hosts.has(h))hosts.set(h,t)});
+ el.querySelectorAll('.ferr').forEach(f=>{const h=f.previousElementSibling;if(!h||!hosts.has(h)||hosts.get(h)!==f.textContent)f.remove()});
+ hosts.forEach((t,h)=>{const n=h.nextElementSibling;if(n&&n.classList.contains('ferr')&&n.textContent===t)return;const p=document.createElement('p');p.className='ferr';p.textContent=t;h.after(p)});
+ /* progress + CTA */
+ const done=coreDone(),pg=$('prog');const pl=done+' of 6 required answers';if(pg.getAttribute('aria-label')!==pl){pg.setAttribute('aria-label',pl);pg.querySelector('b').style.width=(done/6*100)+'%';pg.querySelector('span').textContent=done+'/6 required'}
+ const stale=!!calc&&JSON.stringify(deal)!==calc,gb=$('getroute'),gl=stale?'Update my route':'Get my route';if(gb.textContent!==gl)gb.textContent=gl;
+ const nt=tried&&R.info.length?`${R.info.length} to complete`:stale?'Inputs changed — route outdated':'';const n=$('ctanote');if(n.textContent!==nt)n.textContent=nt;
 }
-/* inline, field-level messages (QA-11) */
-function markErrors(R){document.querySelectorAll('#form .ferr').forEach(e=>e.remove());
- R.info.forEach(x=>{let id=FIELD(x.key),e=id&&$(id);if(!e&&id&&id.includes('-m-'))e=document.querySelector('[id^="'+id.split('-m-')[0]+'-m-"]');if(!e)return;
-  const host=e.closest('.mrow')||e.closest('.money')||e;if(host.nextElementSibling&&host.nextElementSibling.classList.contains('ferr'))return;
-  host.insertAdjacentHTML('afterend',`<p class="ferr">${esc(x.text)}</p>`)})}
+function renderForm(R){const c=C(),el=$('form');if(!el)return;const sig=shellSig(c);
+ if(el.dataset.sig!==sig){el.innerHTML=shellHTML(c);el.dataset.sig=sig}
+ updateForm(R)}
 function setDeal(k,t){
  const p=k.split('.'),v=t.type==='checkbox'?t.checked:t.value;
  if(p[0]==='d')deal[p[1]]=v;
@@ -763,7 +802,7 @@ function changed(){refresh()}
 
 /* ================= RESULTS ================= */
 function tplFor(c){if(deal.model==='hybrid')return{label:'One Offering per model, then consolidated',ok:false,owner:'client_partner'};const t=c.templates.find(x=>x.model===deal.model);if(!t)return{label:'',ok:false,owner:'pricing'};return{...t,ok:t.verified==='yes'&&/^https:\/\//.test(t.url||'')}}
-const HEAD={std:'Standard route',add:'Route ready',confirm:'Indicative route',info:'Incomplete route'};
+const HEAD={std:'Confirmed route',add:'Confirmed route',confirm:'Indicative route',info:'More information needed'};
 const headOf=R=>HEAD[R.status];
 const stCls=st=>st==='std'||st==='add'?'ready':st;
 const FORMAL=t=>t==='signoff'||t==='approve';
@@ -802,13 +841,48 @@ function kpisHTML(R,c){const m=worstMargin(R),L=R.level;const multi=R.offs.flatM
   <div class="kpi" role="listitem"><span>Gap</span><b class="${m?m.gap>=0?'ok':'bad':''}">${m?fmtPts(m.gap):'—'}</b><small>${m?m.gap>=0?'compliant':'exception':'—'}</small></div>
   <div class="kpi" role="listitem"><span>Delivery level</span><b>${esc(lv[0])}</b><small>${esc(lv[1])}</small></div></div>`}
 const DISCLAIMER='This navigator provides indicative routing only. It does not replace official Globant approvals, documented sign-offs or Finance governance.';
-function verdictHTML(R,c){const st=R.status,cf=R.confirm.length,n=R.n,np=R.np;let h,s;
- if(st==='info'){h=`Enter ${R.info.length} answer${R.info.length>1?'s':''} to get your route`;s='Nothing is exempted or escalated until the missing answers are provided.'}
- else if(st==='confirm'){h=n?`${n} additional approval${n>1?'s':''} identified — route still indicative`:np?`${np} possible additional approval${np>1?'s':''} — to confirm`:'No additional approval identified so far — not a confirmed zero';
-  s=`Both mandatory sign-offs apply. ${cf} point${cf>1?'s':''} to confirm before relying on this route${np&&n?` · ${np} possible approval${np>1?'s':''}`:''}.`}
- else if(st==='add'){h=`${n} additional approval${n>1?'s':''} on top of both mandatory sign-offs`;s='All applicable rules are confirmed and every owner is identified.'}
- else{h='No additional approval under the confirmed rules';s='Both mandatory sign-offs still apply: Salesforce Studio delivery and AI Studio business.'}
- return `<section class="card verdict v-${st}" aria-live="polite"><span class="vtag"><i></i>${esc(headOf(R))}</span><h2>${esc(h)}</h2><p class="vs">${esc(s)}</p>${st==='info'?'':kpisHTML(R,c)}<p class="caveat">${esc(DISCLAIMER)}</p></section>`}
+/* ===== Decision first: level → plain-language decision built from the rules that actually fired ===== */
+const LEVELS_TXT=[
+ {t:'Standard deal — simple route'},
+ {t:'Regional review — additional attention'},
+ {t:'Global delivery review — multi-region deal'},
+ {t:'Exception — Head of Studio review'}];
+function whyPhrase(R,c){const rs=R.levelWhy.filter(w=>w.li===R.levelIdx).map(w=>w.rule),out=[];const m=worstMargin(R);
+ for(const r of rs){const f=(r.conds||[]).map(x=>x.field);
+  if(f.includes('worstGap')&&m)out.push(`the margin gap (${m.zone?lbl(c.zones,m.zone)+' ':''}${fmtPct(m.actual)} vs ${OPL[m.op]} ${fmtPct(m.target)}, ${fmtPts(m.gap)})`);
+  else if(f.includes('amount')){const T=dealTotal(c);out.push(`the deal size (${T&&!T.mixed&&!T.fx&&offs().length>1?fmtM(T.v,T.cur)+' total':offs().map(o=>fmtM(num(o.amount),o.cur)).join(' + ')})`)}
+  else if(f.some(x=>['centers','unusualCombo','globalComplex'].includes(x)))out.push(`the delivery across ${deal.geos.map(g=>lbl(c.geos,g)).join(', ')}`);
+  else if(!f.length)out.push(`the delivery risk of the ${deal.model==='hybrid'?'hybrid':lbl(c.models,deal.model)} model`);
+  else out.push(r.name.toLowerCase())}
+ return [...new Set(out)].join(' and ')}
+function decision(R,c){
+ if(R.status==='info')return{tag:'More information needed',t:'More information needed',s:[`Enter the ${R.info.length} answer${R.info.length>1?'s':''} below to get your route. Nothing is exempted or escalated until then.`],ind:[]};
+ const L=R.level,li=R.levelIdx,why=whyPhrase(R,c),st=stu()?' ('+lbl(c.studios,stu())+')':'';
+ const sf=roleL(c,L.role),ai=roleL(c,'ai_owner');
+ const s=[];
+ if(li===0)s.push(`Start with ${roleL(c,'presales')} to prepare the scope and estimate. Obtain both Salesforce Studio and AI Studio sign-offs.${R.levelFinal&&!R.n?' No further delivery escalation identified.':''}`);
+ else if(li===1)s.push(`Involve the ${sf} to review ${why||'the margin or delivery risk'}, alongside the ${ai}.`);
+ else if(li===2)s.push(`Coordinate the ${sf} and the owning AI Studio${st} before seeking the required sign-offs${why?' — triggered by '+why:''}.`);
+ else s.push(`Escalate the specific ${/margin/.test(why)?why.replace(/^the /,''):'business exception'+(why?' ('+why.replace(/^the /,'')+')':'')} to the ${sf}, and obtain the applicable ${ai}.`);
+ const extra=R.approvals.filter(a=>a.role!==L.role).map(a=>`${roleL(c,a.role)} for ${a.rules.map(r=>r.name).join(', ')}`);
+ if(extra.length)s.push(`Also required: ${extra.slice(0,2).join('; ')}${extra.length>2?` and ${extra.length-2} more`:''}.`);
+ if(R.np)s.push(`Possibly required once confirmed: ${R.possible.map(p=>`${roleL(c,p.role)} for ${p.rule.name}`).join('; ')}.`);
+ /* indicative: unconfirmed owners / mandates / rules — never invent an authority */
+ const ind=[];
+ if(!R.levelFinal)ind.push(`Minimum level — ${[...new Set(R.levelOpen.map(r=>r.name))].join(', ')||'an escalation rule'} could not be evaluated yet; the level may rise.`);
+ const own=R.confirm.filter(x=>/^own:/.test(x.key));
+ if(own.length){const q=x=>/^Signature mandate to confirm/.test(x.text)?'signature mandate to confirm':/expired/.test(x.text)?'mandate expired':/^Two candidates/.test(x.text)?'several candidates':/mandate limit|exceeds/.test(x.text)?'mandate limit to check':x.text===`Confirm owner: ${roleL(c,x.role)}`?'owner unknown':'person to verify';const who=[...new Set(own.map(x=>`${roleL(c,x.role)} (${q(x)})`))];ind.push(`Indicative route — confirm the sign-off owner with the ${roleL(c,'client_partner')}: ${who.join(', ')}.`)}
+ const rulesUnconf=R.confirm.some(x=>/^(demo|obs:|nosrc:)/.test(x.key));
+ const other=R.confirm.filter(x=>!/^(own:|demo|obs:|nosrc:|levelmin)/.test(x.key)).length,oth=other?` · ${other} other point${other>1?'s':''} in “To confirm”`:'';
+ if(rulesUnconf)ind.push(`Indicative route — the thresholds applied are not confirmed yet; confirm them with ${roleL(c,'pricing')}${oth}.`);
+ else if(other)ind.push(`Indicative route — ${other} point${other>1?'s':''} to confirm (see “To confirm”).`);
+ return{tag:R.status==='confirm'?'Indicative route':'Confirmed route',t:LEVELS_TXT[li].t,s,ind,min:!R.levelFinal}}
+function verdictHTML(R,c){const st=R.status,d=decision(R,c);
+ return `<section class="card verdict v-${st}" aria-live="polite"><span class="vtag"><i></i>${esc(d.tag)}${d.min?' · minimum level':''}</span><h2>${esc(d.t)}</h2>
+  <div class="vs">${d.s.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+  ${d.ind.length?`<ul class="vind">${d.ind.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${st==='info'?'':`${R.levelIdx===0?`<p class="hint">${esc(roleL(c,'presales'))} prepares the solution; it does not sign unless a delegation is officially confirmed.</p>`:''}${kpisHTML(R,c)}`}
+  <p class="caveat">${esc(DISCLAIMER)}</p></section>`}
 function itemList(items,c,cls,go){return items.map(x=>`<div class="mi"><div><b>${esc(x.text)}</b>${x.why?`<small>${esc(x.why)}</small>`:''}${cls==='gov'?`<small>Who to contact: ${esc(roleL(c,x.role))}</small>`:''}</div>${go?`<button class="tbtn" data-act="goField" data-v="${esc(x.key)}">Go to field</button>`:'<span></span>'}</div>`).join('')}
 function firstHTML(R,c,S){
  const L=R.level,i=S.findIndex(x=>x.sec==='sf'&&!x.na);const sf=S[i];
@@ -920,7 +994,7 @@ function slackTxt(){const c=C(),R=calcR;return atCalc(()=>{const S=routeSteps(R,
  const trig=whyRows(R,c).filter(x=>x.s[0]==='trig').map(x=>`   • ${x.r.name} (${STL[x.r.status]})${x.inp&&x.inp!=='—'?' — '+x.inp:''}`).join('\n');
  const lv=!R.levelDone?'not evaluated':(R.levelFinal?'':'at least ')+R.level.id+' '+R.level.label;
  return [`*Deal route*${deal.account?' — '+deal.account:''}: ${[lbl(c.models,deal.model),(deal.products||[]).map(p=>lbl(c.products,p)).join('/'),deal.geos.map(g=>lbl(c.geos,g)).join(' + '),offs().map(o=>fmtM(num(o.amount),o.cur)).join(' + '),stu()?lbl(c.studios,stu()):''].filter(Boolean).join(' · ')}`,
-  `*${headOf(R)}* · Delivery level: ${lv}`,
+  `*${decision(R,c).t}* — ${headOf(R)} · Delivery level: ${lv}`,...decision(R,c).s.map(x=>'   '+x),...decision(R,c).ind.map(x=>'   ⚠ '+x),
   '*Margin vs target*',mg||'   • No margin evaluated',
   '*Rules triggered*',trig||'   • None',
   '*Contact first*',g('start'),'*A · Salesforce Studio*',g('sf'),'*B · Account AI Studio*',g('ai'),
@@ -1186,7 +1260,7 @@ document.addEventListener('click',e=>{
   case 'prod':{const a=deal.products||[];deal.products=a.includes(v)?a.filter(x=>x!==v):[...a,v];changed();break}
   case 'geo':deal.geos=deal.geos.includes(v)?deal.geos.filter(x=>x!==v):[...deal.geos,v];changed();break;
   case 'addOff':if(deal.offerings.length<3)deal.offerings.push({model:'',amount:'',cur:deal.offerings[0].cur,margin:{},blendedOnly:false,f:{}});changed();break;
-  case 'rmOff':deal.offerings.splice(+b.dataset.i,1);changed();break;
+  case 'rmOff':deal.offerings.splice(+b.dataset.i,1);changed();{const ad=$('addOff');if(ad&&!ad.hidden)ad.focus({preventScroll:true})}break;
   case 'slack':copy(slackTxt());break;
   case 'mail':openMail(v);break;
   case 'copymail':copy(`To: ${$('m-to').value}\nSubject: ${$('m-sub').value}\n\n${$('m-body').value}`);break;
@@ -1229,9 +1303,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeModal()
 $('main').addEventListener('input',e=>{const t=e.target;if(t.dataset.flt){adm[t.dataset.flt]=t.value;if(t.tagName==='SELECT')return;const n=document.querySelector('.anav'),id=t.id,ss=t.selectionStart;n.outerHTML=navH();const x=$(id);if(x){x.focus();try{x.setSelectionRange(ss,ss)}catch{}}return}if(t.dataset.k&&t.tagName!=='SELECT'&&t.type!=='checkbox'){setDeal(t.dataset.k,t);changedSoft();return}if(t.dataset.p&&t.tagName!=='SELECT'&&t.type!=='checkbox')adminInput(t,false)});
 $('main').addEventListener('change',e=>{const t=e.target;if(t.dataset.flt){if(t.tagName!=='SELECT')return;adm[t.dataset.flt]=t.value;const n=document.querySelector('.anav');if(n&&n.isConnected)n.outerHTML=navH();return}if(t.dataset.k&&(t.tagName==='SELECT'||t.type==='checkbox')){setDeal(t.dataset.k,t);changed();return}if(t.dataset.p&&(t.tagName==='SELECT'||t.type==='checkbox'))adminInput(t,true)});
 /* typing: update results and the gap line under the field without rebuilding the form unless its structure changed */
-function changedSoft(){const R=evaluate(C());if(formKey(R)!==lastKey){renderForm(R)}else{const a=document.activeElement;const m=a&&a.id&&a.id.match(/^o(\d+)-m-(.+)$/);if(m){const c=C(),o=deal.offerings[+m[1]],ms=marginSet(o,c),z=m[2];const rs=z==='_'?(ms.perZone?[]:ms.rules):ms.rules.filter(r=>r.zone===z);const g=$(a.id+'-g');if(g){const t=gapTxt(a.value,rs);g.textContent=t.t||'—';g.className='gp '+t.cls}}
-  const done=coreDone(),p=document.querySelector('.prog');if(p){p.innerHTML=`<i><b style="width:${done/6*100}%"></b></i>${done}/6 required`;p.setAttribute('aria-label',done+' of 6 required answers')}}
- lastR=R;renderResults();const gb=$('getroute');if(gb){const stale=!!calc&&JSON.stringify(deal)!==calc;gb.textContent=stale?'Update my route':'Get my route'}}
+function changedSoft(){refresh()}
 
 /* test hook (read-only helpers for automated checks) */
 window.__nav={load:d=>{deal=Object.assign(blankDeal(),clone(d));calc=null;calcR=null;tried=false;refresh();return lastR},calc:()=>{calculate();return calcR},state:()=>({calc:!!calc,stale:!!calc&&JSON.stringify(deal)!==calc,status:calcR&&calcR.status}),setConfig:c=>{live=clone(c);refresh()},demo:()=>clone(DEMO),R:()=>lastR};

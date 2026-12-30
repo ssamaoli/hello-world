@@ -66,7 +66,14 @@ PASS E09 Contact first banner + Draft email
 PASS E10 Two lanes rendered
 PASS E11 Why table columns Input/Target/Gap/Rule/Source/Status
 PASS E12 No icon-only action buttons in the route
-PASS E13 Unconfirmed rules: “not a confirmed zero”, never “0 approvals”
+PASS E13 Unconfirmed rules: decision first, “Indicative route”, never “0 approvals” / “No additional approval” as title
+PASS E21 L1 → “Standard deal — simple route”
+PASS E22 L1 summary: Pre-sales prepares, both sign-offs, Pre-sales does not sign
+PASS E23 Unknown signer → “Indicative route — confirm the sign-off owner with the Client Partner”
+PASS E24 L2 → “Regional review — additional attention” + reason from the fired rule
+PASS E25 L3 → “Global delivery review — multi-region deal”
+PASS E26 L4 → “Exception — Head of Studio review”
+PASS E27 Incomplete → “More information needed” with the exact fields
 PASS E14 Email: no [placeholders], To empty unless confirmed
 PASS E15 Edit after calculation → route outdated and inert
 PASS E16 Currency change clears amounts and asks to re-enter
@@ -79,4 +86,4 @@ PASS M320 320×568: no horizontal scroll, targets ≥44px, lanes stacked
 PASS M768 768×1024: no horizontal scroll, targets ≥44px, lanes stacked
 PASS M1440 1440×900: no horizontal scroll, targets ≥44px
 
-Engine 56/56 · E2E 24/24 · JS errors 0
+Engine 56/56 · E2E 31/31 · JS errors 0

@@ -1,0 +1,212 @@
+
+== Chrome desktop 1366×768 ==
+PASS   1 Deal type T&M — updated: slot-econ,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   2 Select product core — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   3 Select product data — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   4 Select product marketing — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   5 Select product agentforce — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   6 Select product other — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   7 Deselect product core — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   8 Deselect product data — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   9 Deselect product marketing — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  10 Deselect product agentforce — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  11 Deselect product other — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  12 Select product core — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  13 Toggle region latam — updated: slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  14 Toggle region eu — updated: slot-del,slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  15 Toggle region apac — updated: slot-del,slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  16 Toggle region apac — updated: slot-del,slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  17 Toggle region na — updated: slot-del · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  18 Toggle region na — updated: slot-del · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  19 #1 Selling market → eu — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  20 #1 AI Studio → fs — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  21 #1 Currency → USD — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  22 #1 Deal value typed — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  23 #1 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  24 #1 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  25 #1 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  26 #2 Selling market → latam — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  27 #2 AI Studio → mesh — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  28 #2 Currency → EUR — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  29 #2 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  30 #2 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  31 #2 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  32 #2 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  33 #2 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  34 #3 Selling market → na — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  35 #3 AI Studio → hlspe — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  36 #3 Currency → BRL — updated: slot-val,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  37 #3 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  38 #3 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  39 #3 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  40 #3 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  41 #4 Selling market → apac — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  42 #4 AI Studio → cpg — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  43 #4 Currency → USD — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  44 #4 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  45 #4 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  46 #4 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  47 #4 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  48 #4 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  49 #5 Selling market → nm — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  50 #5 AI Studio → __ns — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  51 #5 Currency → EUR — updated: slot-val,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  52 #5 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  53 #5 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  54 #5 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  55 #5 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  56 #6 Selling market → eu — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  57 #6 AI Studio → fs — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  58 #6 Currency → USD — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  59 #6 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  60 #6 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  61 #6 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  62 #6 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  63 #6 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  64 #7 Selling market → latam — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  65 #7 AI Studio → hitech — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  66 #7 Currency → BRL — updated: slot-val,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  67 #7 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  68 #7 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  69 #7 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  70 #7 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  71 #8 Selling market → eu — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  72 #8 AI Studio → fs — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  73 #8 Currency → EUR — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  74 #8 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  75 #8 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  76 #8 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  77 #8 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  78 #8 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  79 #9 Selling market → na — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  80 #9 AI Studio → mesh — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  81 #9 Currency → USD — updated: slot-val,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  82 #9 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  83 #9 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  84 #9 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  85 #9 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  86 #10 Selling market → eu — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  87 #10 AI Studio → fs — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  88 #10 Currency → EUR — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  89 #10 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  90 #10 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  91 #10 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  92 #10 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  93 #10 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  94 Account name typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  95 Deal type Hybrid — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  96 Offering 2 model → Fixed Price — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  97 Add an offering (new offering appears where the button was) — updated: slot-val · nodes removed 0 · scroll Δ 0 · control Δ 4px
+PASS  98 Offering 3 model → AI Pods — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  99 Offering 3 value typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS 100 Remove offering 3 — updated: — · nodes removed - · scroll Δ - · control Δ -px
+PASS 101 Add an offering again — updated: slot-val · nodes removed 0 · scroll Δ 0 · control Δ 4px
+PASS 102 Back to T&M — updated: slot-val,slot-econ,SPAN · nodes removed 6 · scroll Δ 0 · control Δ 0px
+PASS 103 Inline errors and missing count update after each answer — updated: — · nodes removed - · scroll Δ - · control Δ -px
+Chrome desktop 1366×768: 103/103 interactions stable · JS errors 0
+
+== iPhone 13 emulation (Chromium, touch) ==
+PASS   1 Deal type T&M — updated: slot-econ,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   2 Select product core — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   3 Select product data — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   4 Select product marketing — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   5 Select product agentforce — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   6 Select product other — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   7 Deselect product core — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   8 Deselect product data — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS   9 Deselect product marketing — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  10 Deselect product agentforce — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  11 Deselect product other — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  12 Select product core — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  13 Toggle region latam — updated: slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  14 Toggle region eu — updated: slot-del,slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  15 Toggle region apac — updated: slot-del,slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  16 Toggle region apac — updated: slot-del,slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  17 Toggle region na — updated: slot-del · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  18 Toggle region na — updated: slot-del · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  19 #1 Selling market → eu — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  20 #1 AI Studio → fs — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  21 #1 Currency → USD — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  22 #1 Deal value typed — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  23 #1 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  24 #1 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  25 #1 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  26 #2 Selling market → latam — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  27 #2 AI Studio → mesh — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  28 #2 Currency → EUR — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  29 #2 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  30 #2 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  31 #2 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  32 #2 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  33 #2 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  34 #3 Selling market → na — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  35 #3 AI Studio → hlspe — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  36 #3 Currency → BRL — updated: slot-val,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  37 #3 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  38 #3 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  39 #3 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  40 #3 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  41 #4 Selling market → apac — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  42 #4 AI Studio → cpg — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  43 #4 Currency → USD — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  44 #4 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  45 #4 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  46 #4 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  47 #4 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  48 #4 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  49 #5 Selling market → nm — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  50 #5 AI Studio → __ns — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  51 #5 Currency → EUR — updated: slot-val,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  52 #5 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  53 #5 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  54 #5 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  55 #5 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  56 #6 Selling market → eu — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  57 #6 AI Studio → fs — updated: SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  58 #6 Currency → USD — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  59 #6 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  60 #6 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  61 #6 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  62 #6 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  63 #6 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  64 #7 Selling market → latam — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  65 #7 AI Studio → hitech — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  66 #7 Currency → BRL — updated: slot-val,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  67 #7 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  68 #7 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  69 #7 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  70 #7 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  71 #8 Selling market → eu — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  72 #8 AI Studio → fs — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  73 #8 Currency → EUR — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  74 #8 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  75 #8 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  76 #8 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  77 #8 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  78 #8 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  79 #9 Selling market → na — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  80 #9 AI Studio → mesh — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  81 #9 Currency → USD — updated: slot-val,SPAN · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  82 #9 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  83 #9 Complex global delivery → no — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  84 #9 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  85 #9 Client → existing — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  86 #10 Selling market → eu — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  87 #10 AI Studio → fs — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  88 #10 Currency → EUR — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  89 #10 Deal value typed — updated: slot-val,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  90 #10 Complex global delivery → yes — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  91 #10 LATAM margin typed — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  92 #10 Discount typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  93 #10 Client → new — updated: slot-econ · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  94 Account name typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  95 Deal type Hybrid — updated: slot-val,slot-econ,SPAN · nodes removed 1 · scroll Δ 0 · control Δ 0px
+PASS  96 Offering 2 model → Fixed Price — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  97 Add an offering (new offering appears where the button was) — updated: slot-val · nodes removed 0 · scroll Δ 0 · control Δ 4px
+PASS  98 Offering 3 model → AI Pods — updated: slot-econ · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS  99 Offering 3 value typed — updated: — · nodes removed 0 · scroll Δ 0 · control Δ 0px
+PASS 100 Remove offering 3 — updated: — · nodes removed - · scroll Δ - · control Δ -px
+PASS 101 Add an offering again — updated: slot-val · nodes removed 0 · scroll Δ 0 · control Δ 4px
+PASS 102 Back to T&M — updated: slot-val,slot-econ,SPAN · nodes removed 6 · scroll Δ 0 · control Δ 0px
+PASS 103 Inline errors and missing count update after each answer — updated: — · nodes removed - · scroll Δ - · control Δ -px
+iPhone 13 emulation (Chromium, touch): 103/103 interactions stable · JS errors 0

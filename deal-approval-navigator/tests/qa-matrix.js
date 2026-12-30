@@ -106,7 +106,7 @@ const FILE='file://'+path.resolve(process.argv[2]||path.join(__dirname,'..','ind
  const vis=async sel=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.width>0},sel);
  ok('E01','1366×768: CTA visible without scrolling',await vis('#getroute'));
  await p.click('#getroute');await p.waitForTimeout(150);
- ok('E02','Blank click: incomplete route, 6 inline field errors',(await p.$$eval('#form .ferr',x=>x.length))>=6&&/Incomplete route/i.test(await txt()));
+ ok('E02','Blank click: incomplete route, 6 inline field errors',(await p.$$eval('#form .ferr',x=>x.length))>=6&&/More information needed/i.test(await txt()));
  ok('E03','Blank click: first missing field focused',await p.evaluate(()=>!!document.activeElement&&!!document.activeElement.closest('#d-model')));
  ok('E04','Progress shows x/6',/\d\/6/.test(await p.innerText('.ctabar').catch(()=>'')));
  await p.evaluate(()=>{const N=window.__nav;N.load(N.demo().scenarios.find(s=>s.id==='s2').deal)});
@@ -122,7 +122,19 @@ const FILE='file://'+path.resolve(process.argv[2]||path.join(__dirname,'..','ind
  ok('E12','No icon-only action buttons in the route',await p.evaluate(()=>[...document.querySelectorAll('#res button')].every(x=>x.textContent.trim().length>2)));
  /* QA-01 on the UI: demo rules, no additional approval → wording is never a plain zero */
  await p.evaluate(()=>{const N=window.__nav;N.load(N.demo().scenarios.find(s=>s.id==='s1').deal)});await p.click('#getroute');await p.waitForTimeout(250);
- const t1=await txt();ok('E13','Unconfirmed rules: “not a confirmed zero”, never “0 approvals”',/not a confirmed zero/i.test(t1)&&!/\b0 (additional )?approvals?\b/i.test(t1),t1.slice(0,200));
+ const t1=await txt();ok('E13','Unconfirmed rules: decision first, “Indicative route”, never “0 approvals” / “No additional approval” as title',/Indicative route/.test(t1)&&!/\b0 (additional )?approvals?\b/i.test(t1)&&!/^No additional approval/i.test(await p.innerText('.verdict h2')),t1.slice(0,200));
+ /* the four decision levels + the fifth state */
+ const head=async d=>{await p.evaluate(d=>{window.__nav.load(d)},d);await p.click('#getroute');await p.waitForTimeout(150);return p.innerText('.verdict h2')};
+ const B=(o={})=>Object.assign({model:'tm',products:['core'],geos:['latam'],sell:'eu',studio:'fs',client:'existing',account:'',atypical:'no',globalComplex:'no',country:'',offerings:[{model:'tm',amount:100000,cur:'USD',margin:{latam:45},blendedOnly:false,f:{discount:0}}]},o);
+ const L=m=>B({offerings:[{model:'tm',amount:100000,cur:'USD',margin:{latam:m},blendedOnly:false,f:{discount:0}}]});
+ ok('E21','L1 → “Standard deal — simple route”',(await head(L(45)))==='Standard deal — simple route');
+ const s1=await txt();ok('E22','L1 summary: Pre-sales prepares, both sign-offs, Pre-sales does not sign',/Start with Pre-sales to prepare the scope and estimate\. Obtain both Salesforce Studio and AI Studio sign-offs\./.test(s1)&&/does not sign unless a delegation is officially confirmed/.test(s1));
+ ok('E23','Unknown signer → “Indicative route — confirm the sign-off owner with the Client Partner”',/Indicative route — confirm the sign-off owner with the Client Partner/.test(s1));
+ ok('E24','L2 → “Regional review — additional attention” + reason from the fired rule',(await head(L(43)))==='Regional review — additional attention'&&/Involve the Regional Delivery Lead to review the margin gap \(LATAM 43% vs ≥ 44%/.test(await txt()));
+ ok('E25','L3 → “Global delivery review — multi-region deal”',(await head(B({geos:['eu','latam','apac'],offerings:[{model:'tm',amount:100000,cur:'USD',margin:{onshore:36,latam:45,apac:48},blendedOnly:false,f:{discount:0}}]})))==='Global delivery review — multi-region deal'&&/Coordinate the Global Delivery Lead and the owning AI Studio/.test(await txt()));
+ ok('E26','L4 → “Exception — Head of Studio review”',(await head(L(38)))==='Exception — Head of Studio review'&&/Escalate the specific margin gap .* to the Head of Salesforce Studio, and obtain the applicable AI Studio business sign-off/.test(await txt()));
+ ok('E27','Incomplete → “More information needed” with the exact fields',(await head(B({studio:'',offerings:[{model:'tm',amount:'',cur:'USD',margin:{},blendedOnly:false,f:{}}]})))==='More information needed'&&/Select the account-owning AI Studio/.test(await txt())&&/Enter the deal value/.test(await txt()));
+ await p.evaluate(()=>{const N=window.__nav;N.load(N.demo().scenarios.find(s=>s.id==='s1').deal)});await p.click('#getroute');await p.waitForTimeout(200);
  /* draft email: no placeholders, no invented address */
  await p.click('.first [data-act=mail]');await p.waitForTimeout(150);
  const mail=await p.evaluate(()=>({to:document.getElementById('m-to').value,s:document.getElementById('m-sub').value,b:document.getElementById('m-body').value}));
