@@ -1,0 +1,82 @@
+PASS 01 LATAM 44.00%, small TCV — confirm · L1 · appr[] · possible 0
+PASS 02 LATAM 43.99% — confirm · L2 · appr[regional_delivery] · possible 0
+PASS 03 LATAM 39.00% (gap −5) — confirm · L2 · appr[regional_delivery] · possible 0
+PASS 04 LATAM 38.99% (gap < −5) — confirm · L4 · appr[regional_delivery] · possible 0
+PASS 05 TCV 199,999 USD — confirm · L1 · appr[] · possible 0
+PASS 06 TCV 200,000 USD — confirm · L2 · appr[] · possible 0
+PASS 07 TCV 1,000,000 USD — confirm · L2 · appr[head_ai] · possible 0
+PASS 08 TCV 184,999 EUR — confirm · L1 · appr[] · possible 0
+PASS 09 TCV 185,000 EUR — confirm · L2 · appr[] · possible 0
+PASS 10 TCV 999,999 BRL — confirm · L1 · appr[] · possible 0
+PASS 11 TCV 1,000,000 BRL — confirm · L2 · appr[] · possible 0
+PASS 12 Other currency — no FX invented — confirm · >=L1 · appr[] · possible 1
+PASS 13a TCV 0 on T&M → error — info · n/e · appr[] · possible 0
+PASS 13b TCV 0 on POC → allowed — confirm · >=L2 · appr[head_ai] · possible 0
+PASS 14 TCV −100 → error — info · n/e · appr[] · possible 0
+PASS 15 Margin 101% → error — info · n/e · appr[] · possible 0
+PASS 16 Discount −10% → error — info · n/e · appr[] · possible 0
+PASS 17 Discount 5% — confirm · L1 · appr[] · possible 0
+PASS 18 Discount 5.01% — confirm · L1 · appr[pricing] · possible 0
+PASS 19 Discount 101% → error — info · n/e · appr[] · possible 0
+PASS 20 Europe+LATAM 36/45, global no — confirm · L1 · appr[] · possible 0
+PASS 21 Europe+LATAM, LATAM 43 — confirm · L2 · appr[regional_delivery] · possible 0
+PASS 22 Europe+LATAM, global yes — confirm · L3 · appr[] · possible 0
+PASS 23 Europe+LATAM+APAC 36/45/48 — confirm · L3 · appr[] · possible 0
+PASS 24 AI Pods 500k, net 300k USD — confirm · L2 · appr[] · possible 0
+PASS 25 AI Pods net 300,001 USD — confirm · L2 · appr[head_ai] · possible 0
+PASS 26 AI Pods in EUR, no FX for net rule — confirm · L2 · appr[] · possible 1
+PASS 27 AI Pods TCV 1,000, net 300,001 → error — info · n/e · appr[] · possible 0
+PASS 28 Fixed Price 50%, 100k — confirm · L2 · appr[] · possible 0
+PASS 29 Fixed Price 49.99% — confirm · L2 · appr[ai_finance] · possible 0
+PASS 30 Fixed Price 44.99% — confirm · L4 · appr[ai_finance] · possible 0
+PASS 31 Fixed Price 50%, non-standard terms — confirm · L2 · appr[legal] · possible 0
+PASS 32 Fixed Price, new client, discount 20% (historical rule only) — confirm · L2 · appr[] · possible 0
+PASS 33 POC, funding secured — confirm · >=L2 · appr[head_ai] · possible 0
+PASS 34 POC, funding contingent — confirm · >=L2 · appr[ai_finance,head_ai] · possible 0
+PASS 35 POC, funding none — confirm · >=L2 · appr[head_ai] · possible 0
+PASS 36 Licenses / reseller — confirm · >=L2 · appr[legal] · possible 0
+PASS 37 Managed Services (no target rule) — confirm · >=L2 · appr[] · possible 0
+PASS 38 Not sure — info · n/e · appr[] · possible 0
+PASS 39 Hybrid T&M 600k + T&M 600k (deal total 1.2M) — confirm · L2 · appr[head_ai] · possible 0
+PASS 40 Hybrid T&M 600k + FP 600k, FP margin 44% — confirm · L4 · appr[ai_finance,head_ai] · possible 0
+PASS R01 Deal value NaN text — info · n/e · appr[] · possible 0
+PASS R02 Deal value Infinity — info · n/e · appr[] · possible 0
+PASS R03 Deal value 1e999 — info · n/e · appr[] · possible 0
+PASS R04 Margin left empty — info · n/e · appr[] · possible 0
+PASS R05 Net revenue > TCV (same currency) — info · n/e · appr[] · possible 0
+PASS R06 Hybrid mixed currencies — deal total not invented — confirm · >=L1 · appr[] · possible 1
+PASS R07 Blended margin only on multi-zone — info · n/e · appr[] · possible 0
+PASS R08 New Markets delivery — mapping not assumed — confirm · >=L1 · appr[] · possible 0
+PASS C01 Confirmed rules, small T&M → Standard route — std · L1 · appr[] · possible 0
+PASS C02 Confirmed rules, LATAM 43 → Route ready — add · L2 · appr[regional_delivery] · possible 0
+PASS C03 Expired mandate → to confirm — confirm · L1 · appr[] · possible 0
+PASS C04 Two candidates same scope → ambiguity — confirm · L1 · appr[] · possible 0
+PASS C05 Missing owner → Confirm owner — confirm · L1 · appr[] · possible 0
+PASS C06 Observed rule triggered — confirm · L1 · appr[pricing] · possible 0
+PASS C07 Observed rule not triggered — confirm · L1 · appr[] · possible 0
+PASS E01 1366×768: CTA visible without scrolling
+PASS E02 Blank click: incomplete route, 6 inline field errors
+PASS E03 Blank click: first missing field focused
+PASS E04 Progress shows x/6
+PASS E05 1366×768: verdict (first decision) visible after Get my route
+PASS E06 No “Mark done” anywhere
+PASS E07 Exact disclaimer visible
+PASS E08 4 KPIs: Actual / Target / Gap / Delivery level
+PASS E09 Contact first banner + Draft email
+PASS E10 Two lanes rendered
+PASS E11 Why table columns Input/Target/Gap/Rule/Source/Status
+PASS E12 No icon-only action buttons in the route
+PASS E13 Unconfirmed rules: “not a confirmed zero”, never “0 approvals”
+PASS E14 Email: no [placeholders], To empty unless confirmed
+PASS E15 Edit after calculation → route outdated and inert
+PASS E16 Currency change clears amounts and asks to re-enter
+PASS E17 Model change resets contextual fields (net revenue gone)
+PASS E18 Admin: 110% margin blocks publication
+PASS E19 Admin: preview blocked while errors exist
+PASS E20 Admin: diff + regression shown before publishing
+PASS M390 390×844: no horizontal scroll, targets ≥44px, lanes stacked
+PASS M320 320×568: no horizontal scroll, targets ≥44px, lanes stacked
+PASS M768 768×1024: no horizontal scroll, targets ≥44px, lanes stacked
+PASS M1440 1440×900: no horizontal scroll, targets ≥44px
+
+Engine 56/56 · E2E 24/24 · JS errors 0

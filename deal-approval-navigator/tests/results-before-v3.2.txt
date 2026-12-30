@@ -1,0 +1,90 @@
+PASS 01 LATAM 44.00%, small TCV — confirm · L1 · appr[] · possible undefined
+PASS 02 LATAM 43.99% — confirm · L2 · appr[regional_delivery] · possible undefined
+PASS 03 LATAM 39.00% (gap −5) — confirm · L2 · appr[regional_delivery] · possible undefined
+PASS 04 LATAM 38.99% (gap < −5) — confirm · L4 · appr[regional_delivery] · possible undefined
+PASS 05 TCV 199,999 USD — confirm · L1 · appr[] · possible undefined
+PASS 06 TCV 200,000 USD — confirm · L2 · appr[] · possible undefined
+PASS 07 TCV 1,000,000 USD — confirm · L2 · appr[head_ai] · possible undefined
+PASS 08 TCV 184,999 EUR — confirm · L1 · appr[] · possible undefined
+PASS 09 TCV 185,000 EUR — confirm · L2 · appr[] · possible undefined
+PASS 10 TCV 999,999 BRL — confirm · L1 · appr[] · possible undefined
+PASS 11 TCV 1,000,000 BRL — confirm · L2 · appr[] · possible undefined
+FAIL 12 Other currency — no FX invented — confirm · n/e · appr[] · possible undefined | level="n/e" poss:head_ai=[]
+FAIL 13a TCV 0 on T&M → error — confirm · L1 · appr[] · possible undefined | status="confirm" errors=0
+PASS 13b TCV 0 on POC → allowed — confirm · n/e · appr[head_ai] · possible undefined
+FAIL 14 TCV −100 → error — confirm · L1 · appr[] · possible undefined | status="confirm" errors=0
+FAIL 15 Margin 101% → error — confirm · L1 · appr[] · possible undefined | status="confirm" errors=0
+FAIL 16 Discount −10% → error — confirm · L1 · appr[] · possible undefined | status="confirm" errors=0
+PASS 17 Discount 5% — confirm · L1 · appr[] · possible undefined
+PASS 18 Discount 5.01% — confirm · L1 · appr[pricing] · possible undefined
+FAIL 19 Discount 101% → error — confirm · L1 · appr[pricing] · possible undefined | status="confirm" errors=0
+PASS 20 Europe+LATAM 36/45, global no — confirm · L1 · appr[] · possible undefined
+PASS 21 Europe+LATAM, LATAM 43 — confirm · L2 · appr[regional_delivery] · possible undefined
+PASS 22 Europe+LATAM, global yes — confirm · L3 · appr[] · possible undefined
+PASS 23 Europe+LATAM+APAC 36/45/48 — confirm · L3 · appr[] · possible undefined
+PASS 24 AI Pods 500k, net 300k USD — confirm · L2 · appr[] · possible undefined
+PASS 25 AI Pods net 300,001 USD — confirm · L2 · appr[head_ai] · possible undefined
+FAIL 26 AI Pods in EUR, no FX for net rule — confirm · L2 · appr[] · possible undefined | poss:head_ai=[]
+FAIL 27 AI Pods TCV 1,000, net 300,001 → error — confirm · L2 · appr[head_ai] · possible undefined | status="confirm" errors=0
+PASS 28 Fixed Price 50%, 100k — confirm · L2 · appr[] · possible undefined
+PASS 29 Fixed Price 49.99% — confirm · L2 · appr[ai_finance] · possible undefined
+PASS 30 Fixed Price 44.99% — confirm · L4 · appr[ai_finance] · possible undefined
+PASS 31 Fixed Price 50%, non-standard terms — confirm · L2 · appr[legal] · possible undefined
+PASS 32 Fixed Price, new client, discount 20% (historical rule only) — confirm · L2 · appr[] · possible undefined
+FAIL 33 POC, funding secured — confirm · n/e · appr[head_ai] · possible undefined | fn="custom"
+PASS 34 POC, funding contingent — confirm · n/e · appr[ai_finance,head_ai] · possible undefined
+FAIL 35 POC, funding none — confirm · n/e · appr[head_ai] · possible undefined | fn="custom"
+FAIL 36 Licenses / reseller — confirm · n/e · appr[legal] · possible undefined | fn="custom"
+FAIL 37 Managed Services (no target rule) — confirm · n/e · appr[] · possible undefined | fn="custom"
+PASS 38 Not sure — info · n/e · appr[] · possible undefined
+FAIL 39 Hybrid T&M 600k + T&M 600k (deal total 1.2M) — confirm · L2 · appr[] · possible undefined | has:head_ai="" fn="custom"
+FAIL 40 Hybrid T&M 600k + FP 600k, FP margin 44% — confirm · L4 · appr[ai_finance] · possible undefined | has:head_ai="ai_finance"
+FAIL R01 Deal value NaN text — info · n/e · appr[] · possible undefined | errors=0
+FAIL R02 Deal value Infinity — confirm · L2 · appr[head_ai] · possible undefined | status="confirm" errors=0
+FAIL R03 Deal value 1e999 — confirm · L2 · appr[head_ai] · possible undefined | status="confirm" errors=0
+PASS R04 Margin left empty — info · n/e · appr[] · possible undefined
+FAIL R05 Net revenue > TCV (same currency) — confirm · L2 · appr[] · possible undefined | status="confirm" errors=0
+FAIL R06 Hybrid mixed currencies — deal total not invented — confirm · L2 · appr[] · possible undefined | key:fxmix=["own:sf:regional_delivery","own:ai:ai_owner","demo"] poss:head_ai=[]
+PASS R07 Blended margin only on multi-zone — info · n/e · appr[] · possible undefined
+PASS R08 New Markets delivery — mapping not assumed — confirm · n/e · appr[] · possible undefined
+PASS C01 Confirmed rules, small T&M → Standard route — std · L1 · appr[] · possible undefined
+PASS C02 Confirmed rules, LATAM 43 → Route ready — add · L2 · appr[regional_delivery] · possible undefined
+FAIL C03 Expired mandate → to confirm — std · L1 · appr[] · possible undefined | status="std" key:own:ai=[]
+FAIL C04 Two candidates same scope → ambiguity — std · L1 · appr[] · possible undefined | status="std" key:own:ai=[]
+PASS C05 Missing owner → Confirm owner — confirm · L1 · appr[] · possible undefined
+PASS C06 Observed rule triggered — confirm · L1 · appr[pricing] · possible undefined
+PASS C07 Observed rule not triggered — confirm · L1 · appr[] · possible undefined
+PASS E01 1366×768: CTA visible without scrolling
+FAIL E02 Blank click: incomplete route, 6 inline field errors | 
+FAIL E03 Blank click: first missing field focused | 
+FAIL E04 Progress shows x/6 | 
+FAIL E05 1366×768: verdict (first decision) visible after Get my route | 
+FAIL E06 No “Mark done” anywhere | 
+FAIL E07 Exact disclaimer visible | 
+FAIL E08 4 KPIs: Actual / Target / Gap / Delivery level | 
+FAIL E09 Contact first banner + Draft email | 
+FAIL E10 Two lanes rendered | 
+FAIL E11 Why table columns Input/Target/Gap/Rule/Source/Status | 
+FAIL E12 No icon-only action buttons in the route | 
+FAIL E13 Unconfirmed rules: “not a confirmed zero”, never “0 approvals” | Governance confirmation needed
+Your route
+
+Expected procedure — 3 governance points to confirm before relying on it.
+
+DELIVERY LEVEL
+L1
+Lean
+L2
+Regional
+L3
+Global
+L4
+Head of Studio exception
+No escala
+FAIL E-- E2E sequence aborted (UI element missing) | page.click: Timeout 3000ms exceeded.
+FAIL M390 390×844: no horizontal scroll, targets ≥44px, lanes stacked | {"sw":390,"small":["model","model","model","model","model","model","model","model","geo","geo","geo","geo","geo","reset","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","slack","suggest"],"stacked":false,"ctaH":56}
+FAIL M320 320×568: no horizontal scroll, targets ≥44px, lanes stacked | {"sw":320,"small":["model","model","model","model","model","model","model","model","geo","geo","geo","geo","geo","reset","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","slack","suggest"],"stacked":false,"ctaH":56}
+FAIL M768 768×1024: no horizontal scroll, targets ≥44px, lanes stacked | {"sw":768,"small":["model","model","model","model","model","model","model","model","geo","geo","geo","geo","geo","reset","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","slack","suggest"],"stacked":false,"ctaH":56}
+FAIL M1440 1440×900: no horizontal scroll, targets ≥44px | {"sw":1440,"small":["model","model","model","model","model","model","model","model","geo","geo","geo","geo","geo","reset","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","mail","ck2","slack","suggest"],"stacked":false,"ctaH":56}
+
+Engine 35/56 · E2E 1/18 · JS errors 0

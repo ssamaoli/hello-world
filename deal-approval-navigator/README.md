@@ -1,9 +1,24 @@
-# Deal Approval Navigator — public demo
+# Deal Approval Navigator — public demo (V4)
 
-Advisory routing prototype for Salesforce Studio deals: who to contact, which P&L / Offering template, the two parallel sign-off lanes (Salesforce Studio delivery, account AI Studio business) and any additional approvals.
+Advisory routing prototype for Salesforce Studio deals. It shows who to contact first, the two parallel sign-off lanes (Salesforce Studio delivery and the account's AI Studio business), any additional or possible approvals, the P&L to use, and what is still to confirm.
 
-**Demo only.** All thresholds, owners and contacts are illustrative and fictional. This tool does not replace official approvals or signature authority.
+**Demo only.** Thresholds are illustrative. Named contacts are masked in this public build. Only roles and mandate structure are shown. This navigator provides indicative routing only. It does not replace official Globant approvals, documented sign-offs or Finance governance.
 
-Single static file (`index.html`), no backend. Outside claude.ai the Admin works as a local sandbox: edits stay in the visitor's browser tab and are not saved.
+It is a single static file (`index.html`) with no backend. Outside claude.ai, the Admin works as a local sandbox: edits stay in the visitor's browser tab. Nothing is stored and there is no verified identity.
 
-Hosting: GitHub Pages → Settings → Pages → Deploy from branch `master`, folder `/ (root)` → https://ssamaoli.github.io/hello-world/deal-approval-navigator/
+## Tests
+
+The tests use Playwright with Chromium:
+
+```
+node tests/qa-matrix.js index.html
+```
+
+They cover:
+- the 40-scenario QA matrix;
+- the extra regression cases (invalid numbers, mixed currencies, hybrid deal total, mandates, ambiguity, observed rules);
+- 24 end-to-end UI checks, including 1366×768, 390×844, 320×568 and 768 widths, and touch targets of at least 44 px.
+
+Results:
+- `tests/results-after.txt` (V4);
+- `tests/results-before-v3.2.txt` (previous version).
